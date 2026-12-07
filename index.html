@@ -1454,10 +1454,14 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (m.includes('invalid login')) return 'Correo o contraseña incorrectos.';
     if (m.includes('not confirmed')) return 'Falta confirmar el correo: abre el enlace que te enviamos (revisa también spam).';
     if (m.includes('already registered') || m.includes('already been registered') || m.includes('already exists')) return 'Ese correo ya tiene cuenta. Usa «Entrar».';
-    if (m.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.';
-    if (e.status === 429 || m.includes('rate limit')) return 'Demasiados intentos seguidos. Espera unos minutos.';
-    if (m.includes('email')) return 'Revisa que el correo esté bien escrito.';
-    return 'No se pudo: ' + (e.message || 'error desconocido');
+    const orig = ` (Supabase dice: ${e.message || e.status})`;
+    if (m.includes('not authorized') || e.code === 'email_address_not_authorized') return 'Supabase no pudo mandar el correo de confirmación a esa dirección. En Supabase, desactiva «Confirm email» (Authentication → Sign In / Providers → Email) o configura un servidor de correo.' + orig;
+    if (m.includes('error sending') || m.includes('sending confirmation') || m.includes('smtp')) return 'Supabase no pudo enviar el correo de confirmación.' + orig;
+    if (m.includes('signups not allowed') || m.includes('signup is disabled')) return 'Este proyecto no permite crear cuentas nuevas.' + orig;
+    if (m.includes('password')) return 'Revisa la contraseña: debe tener al menos 6 caracteres.' + orig;
+    if (e.status === 429 || m.includes('rate limit')) return 'Demasiados intentos seguidos. Espera unos minutos.' + orig;
+    if (m.includes('invalid') && m.includes('email')) return 'Revisa que el correo esté bien escrito.' + orig;
+    return 'No se pudo' + orig;
   }
   function ocupado(on) { for (const b of ['#cbBtnEntrar', '#cbBtnCrear', '#cbOlvido']) $(b).disabled = on; }
   $('#cbEntrar').addEventListener('submit', async ev => {
