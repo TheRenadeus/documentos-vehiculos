@@ -173,6 +173,14 @@ section.wrap{padding:64px 20px 0}
 .faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 .faq .a{padding:0 18px 16px;color:var(--muted);display:grid;gap:8px}
 
+/* aviso de la ley */
+.aviso{padding-top:40px}
+.avbox{display:flex;gap:14px;align-items:flex-start;background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:16px;padding:18px 20px;max-width:860px}
+.avbox svg{flex:none;width:26px;height:26px;color:var(--warn);margin-top:2px}
+.avbox h2{font-size:1.15rem;color:var(--warn);margin-bottom:6px}
+.avbox p{font-size:.96rem}
+section.wrap#planes{padding-top:40px}
+
 /* cierre */
 .end{margin:72px 0 0;background:var(--side);color:var(--side-ink);padding:44px 0}
 .end .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
@@ -239,6 +247,15 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
 </header>
 
 <main id="contenido">
+  <aside class="wrap aviso" aria-labelledby="tAviso">
+    <div class="avbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>
+      <div>
+        <h2 id="tAviso">Con la Ley de Tránsito actual, no es solo una multa</h2>
+        <p>Si te controlan sin permiso de circulación, sin revisión técnica al día o sin SOAP, el vehículo puede ser retirado de circulación. «Antes de la ley, el chofer era multado y podía seguir conduciendo, pero ahora el vehículo será retirado», explicó Carabineros a <a href="https://www.24horas.cl/actualidad/nacional/documentos-digitales-impresos-ley-transito" target="_blank" rel="noopener">24horas</a>. La app te avisa qué vence y cuándo, y cuando renuevas, la tarjeta muestra el documento nuevo.</p>
+      </div>
+    </div>
+  </aside>
   <section id="planes" class="wrap" aria-labelledby="tPlanes">
     <div class="shead">
       <h2 id="tPlanes">Planes</h2>
@@ -362,7 +379,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
       <details>
         <summary>¿Me sirve en un control?</summary>
         <div class="a">
-          <p>Carabineros ha dicho que los documentos del vehículo se pueden mostrar en el celular, aunque recomienda llevarlos también en papel por si el teléfono se queda sin batería. La Contraloría aceptó el permiso de circulación y el SOAP en digital cuando son el documento electrónico original, con su firma electrónica (dictamen 37.361 de 2013).</p>
+          <p>Sí. Ante la pregunta de si se pueden mostrar en el celular, el mayor Rodrigo Melo, de Carabineros, respondió: «Sí, se puede, pero también es importante tenerlo físicamente ante posibles problemas que puedan haber con el celular» (<a href="https://www.24horas.cl/actualidad/nacional/documentos-digitales-impresos-ley-transito" target="_blank" rel="noopener">24horas</a>). La Contraloría aceptó el permiso de circulación y el SOAP en digital cuando son el documento electrónico original, con su firma electrónica (dictamen 37.361 de 2013).</p>
           <p>Por eso conviene subir el PDF que te entregó la municipalidad, la aseguradora o la planta de revisión, y no una foto del papel: la tarjeta lo muestra tal cual, con su firma y su código QR.</p>
           <p>La tarjeta no es un documento oficial: muestra los documentos que tú subiste. Tu licencia y tu cédula van aparte.</p>
         </div>
