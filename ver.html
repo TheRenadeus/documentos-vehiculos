@@ -49,6 +49,16 @@ dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-
 .pdf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border-radius:10px;background:var(--pen);color:var(--pen-ink);font-weight:700;text-decoration:none}
 .pdf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sin{color:var(--muted);font-size:.9rem;margin:0}
+.hoja{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in}
+.hoja img,.hoja canvas{display:block;width:100%;height:auto;border:0;border-radius:0}
+.cargando{display:grid;place-items:center;min-height:180px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
+.orig{justify-self:end;font-size:.85rem;color:var(--muted)}
+.lb{position:fixed;inset:0;z-index:10;background:#0B1115;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
+.lb img{display:block;width:100%;height:auto;margin:auto;transition:width .15s}
+.lb.zoom img{width:220%;max-width:none}
+.lb .cerrar{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:99px;border:0;background:rgba(255,255,255,.9);color:#111;font-size:1.6rem;line-height:1;z-index:11}
+.lb .ayuda{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:99px;font-size:.8rem;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.lb img{transition:none}}
 .na{color:var(--muted);font-size:.9rem;margin:0;padding:0 4px}
 .estado{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center;display:grid;gap:10px;justify-items:center}
 .estado button{border:0;border-radius:10px;padding:12px 18px;background:var(--pen);color:var(--pen-ink);font:inherit;font-weight:700;min-height:44px}
@@ -133,6 +143,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
     $('#cab').hidden = false;
 
     const main = $('#cuerpo'); main.replaceChildren();
+    const pdfs = [];
     docs.forEach((x, i) => {
       const e = est[i];
       const card = el('article', 'doc ' + e.c);
@@ -147,12 +158,16 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
       for (const a of Array.isArray(x.archivos) ? x.archivos : []) {
         const url = `${BASE}/storage/v1/object/public/documentos-publicos/${encodeURIComponent(token)}/${encodeURIComponent(a.id)}`;
         if (/^image\//.test(a.mime)) {
-          const link = el('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener';
+          const b = el('button', 'hoja'); b.type = 'button'; b.setAttribute('aria-label', `Ver en grande: ${x.nombre}`);
           const img = el('img'); img.src = url; img.alt = `${x.nombre}: ${a.nombre}`; img.loading = 'lazy';
-          link.append(img); fs.append(link);
+          b.append(img); b.onclick = () => ampliar(url, img.alt); fs.append(b);
+        } else if (/pdf/.test(a.mime)) {
+          const caja = el('div', 'files'); const c = el('div', 'cargando', 'Cargando el PDF…'); caja.append(c);
+          fs.append(caja);
+          pdfs.push({ url, caja, c, titulo: x.nombre, nombre: a.nombre });
         } else {
-          const link = el('a', 'pdf'); link.href = url; link.target = '_blank'; link.rel = 'noopener';
-          link.append(el('span', '', `Ver ${/pdf/.test(a.mime) ? 'PDF' : 'archivo'}: ${a.nombre}`), el('b', '', '→'));
+          const link = el('a', 'pdf'); link.href = url; link.download = a.nombre;
+          link.append(el('span', '', `Descargar: ${a.nombre}`), el('b', '', '↓'));
           fs.append(link);
         }
       }
@@ -164,6 +179,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
       const top = el('div', 'dtop'); top.append(el('h2', '', f), el('span', 'pill venc', 'No registrado'));
       card.append(top, el('p', 'sin', 'El dueño todavía no ha subido este documento.')); main.append(card);
     }
+    dibujarPdfs(pdfs);
     if (Array.isArray(d.noAplica) && d.noAplica.length) main.append(el('p', 'na', `No aplica a este vehículo: ${d.noAplica.join(', ')}.`));
 
     const pie = $('#pie'); pie.hidden = false;
@@ -173,6 +189,87 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
       el('div', '', 'Información publicada por el dueño del vehículo. Vista de solo lectura.'),
       el('div', '', `Estado calculado al ${ahora}`), act ? el('div', '', `Última actualización: ${act}`) : '');
   }
+  // ---------- PDF dibujados en la misma página (pdf.js, incluido en vendor/) ----------
+  let pdfjs = null;
+  function cargarPdfjs() {
+    return pdfjs || (pdfjs = new Promise((res, rej) => {
+      const sc = document.createElement('script'); sc.src = 'vendor/pdfjs/pdf.min.js';
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js'; res(window.pdfjsLib); };
+      sc.onerror = () => { pdfjs = null; rej(new Error('pdf.js')); };
+      document.head.append(sc);
+    }));
+  }
+  async function dibujarPdfs(lista) {
+    if (!lista.length) return;
+    let lib; try { lib = await cargarPdfjs(); } catch { lista.forEach(respaldo); return; }
+    for (const p of lista) {
+      try {
+        const doc = await lib.getDocument({ url: p.url, isEvalSupported: false }).promise;
+        const n = Math.min(doc.numPages, 12);
+        p.caja.replaceChildren();
+        for (let i = 1; i <= n; i++) {
+          const pag = await doc.getPage(i);
+          const ancho = Math.max(320, p.caja.clientWidth || 360) * Math.min(2.5, window.devicePixelRatio || 1);
+          const vp = pag.getViewport({ scale: ancho / pag.getViewport({ scale: 1 }).width });
+          const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+          await pag.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+          recortarBlanco(cv);
+          const b = el('button', 'hoja'); b.type = 'button';
+          const alt = `${p.titulo}${n > 1 ? `, página ${i} de ${doc.numPages}` : ''}`;
+          b.setAttribute('aria-label', `Ver en grande: ${alt}`); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', alt);
+          b.append(cv); b.onclick = () => cv.toBlob(bl => ampliar(URL.createObjectURL(bl), alt, true), 'image/png');
+          p.caja.append(b);
+        }
+        if (doc.numPages > n) p.caja.append(el('p', 'sin', `El PDF tiene ${doc.numPages} páginas; aquí se muestran las primeras ${n}.`));
+        const o = el('a', 'orig', 'Descargar PDF original'); o.href = p.url; o.download = p.nombre; p.caja.append(o);
+      } catch { respaldo(p); }
+    }
+  }
+  // muchos PDF (permisos, SOAP en línea) ocupan media hoja: se corta el blanco de abajo para que no quede un hueco
+  function recortarBlanco(cv) {
+    try {
+      const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
+      const px = ctx.getImageData(0, 0, w, h).data;
+      let ultima = 0;
+      for (let y = h - 1; y >= 0 && !ultima; y -= 2) {
+        const fila = y * w * 4;
+        for (let x = 0; x < w; x += 3) { const i = fila + x * 4; if (px[i] < 235 || px[i + 1] < 235 || px[i + 2] < 235) { ultima = y; break; } }
+      }
+      const alto = Math.min(h, ultima + Math.round(w * 0.04));
+      if (ultima && alto < h * 0.9) {
+        const img = ctx.getImageData(0, 0, w, alto); cv.height = alto; ctx.putImageData(img, 0, 0);
+      }
+    } catch {}
+  }
+  function respaldo(p) {   // si no se puede dibujar, queda el botón para abrirlo
+    const link = el('a', 'pdf'); link.href = p.url; link.target = '_blank'; link.rel = 'noopener';
+    link.append(el('span', '', `Ver PDF: ${p.nombre}`), el('b', '', '→'));
+    p.caja.replaceChildren(link);
+  }
+
+  // ---------- ver en grande, en la misma página ----------
+  let lbUrl = null;
+  function ampliar(src, alt, temporal) {
+    cerrarLb(true);
+    const lb = el('div', 'lb'); lb.id = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', alt);
+    const img = el('img'); img.src = src; img.alt = alt;
+    const x = el('button', 'cerrar', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Cerrar');
+    x.onclick = () => history.back();
+    img.onclick = e => { const z = lb.classList.toggle('zoom'); if (z) { const r = img.getBoundingClientRect(); lb.scrollTo((e.clientX - r.left) / r.width * img.scrollWidth * 1 - lb.clientWidth / 2, (e.clientY - r.top) / r.height * img.scrollHeight - lb.clientHeight / 2); } };
+    lb.append(img, x, el('div', 'ayuda', 'Toca para acercar'));
+    document.body.append(lb); document.body.style.overflow = 'hidden'; x.focus();
+    if (temporal) lbUrl = src;
+    history.pushState({ lb: 1 }, '', location.href);
+  }
+  function cerrarLb(sinHistoria) {
+    const lb = $('#lb'); if (!lb) return;
+    lb.remove(); document.body.style.overflow = '';
+    if (lbUrl) { URL.revokeObjectURL(lbUrl); lbUrl = null; }
+    if (!sinHistoria && history.state && history.state.lb) history.back();
+  }
+  window.addEventListener('popstate', () => cerrarLb(true));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#lb')) history.back(); });
+
   window.addEventListener('hashchange', () => location.reload());
   cargar();
 }
