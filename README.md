@@ -11,13 +11,14 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 - **Por vencer**: lo vencido, lo que vence en 30 días y lo que falta subir, con botón para renovar o subir de inmediato.
 - **Calendario**: qué vence cada mes, los próximos 12 meses de un vistazo, y qué ya se renovó.
 - **Exportar para Excel** (todo o por mes) y **respaldo** en un archivo `.json` con las fotos y PDF incluidos.
+- **Enlace público por vehículo (para tarjeta NFC)**: un enlace secreto de solo lectura (`ver.html#<token>`) que muestra los documentos vigentes con sus fotos y PDF, sin cuenta. Se actualiza solo al renovar. Se elige qué documentos mostrar (el padrón va oculto por defecto), y se puede cambiar o desactivar. En Chrome de Android se graba directo en la tarjeta con el botón «Grabar en tarjeta NFC».
 - Las fotos grandes se achican solas (máx. 2200 px) para no gastar espacio. Límite: 15 MB por archivo.
 
 ## Activar las cuentas (una sola vez)
 
 Usa su **propio proyecto de Supabase** (aparte del de la libreta de fiado), con sus propias cuentas de correo y contraseña.
 
-1. En **SQL Editor**, ejecutar el esquema de [`supabase/migrations/`](supabase/migrations/): crea la tabla `flotas` y el bucket privado `documentos-vehiculos`, con reglas para que cada cuenta solo vea lo suyo.
+1. En **SQL Editor**, ejecutar en orden los archivos de [`supabase/migrations/`](supabase/migrations/): el primero crea la tabla `flotas` y el bucket privado `documentos-vehiculos`; el segundo, la tabla `publicaciones`, la función `ver_vehiculo` y el bucket público `documentos-publicos` para los enlaces de solo lectura. Las reglas hacen que cada cuenta solo vea y cambie lo suyo, y que un enlace solo se pueda abrir sabiendo su token.
 2. En **Authentication → URL Configuration**, poner como *Site URL* `https://therenadeus.github.io/documentos-vehiculos/` (es adonde llevan los correos de confirmar cuenta y de cambiar contraseña).
 3. Opcional: en **Authentication → Sign In / Providers → Email**, desactivar *Confirm email* si no se quiere confirmar el correo al crear la cuenta.
 4. [`config.js`](config.js) tiene la *Project URL* y la clave pública del proyecto. Nunca poner ahí la clave *secret* / *service_role*.

@@ -233,6 +233,9 @@ details.edit summary{padding:10px 12px;cursor:pointer;font-weight:600;color:var(
 .visor iframe{width:100%;height:72vh;border:0;background:#fff}
 
 fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
+.pubest{margin:0;background:var(--sunk);color:var(--ink)} .pubest:hover{outline:0}
+.pubdocs{border:1px solid var(--line);border-radius:12px}
+.pubdocs legend{font-weight:600;font-size:.85rem;color:var(--muted);padding:0 4px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 .toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;padding:6px}
 
@@ -388,7 +391,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="vTit">
     <div class="dhead"><span class="plate lg" id="vPat"></span><h2 id="vTit">—<small id="vSub"></small></h2><button class="xbtn" data-close aria-label="Cerrar">×</button></div>
     <ul class="docs" id="vDocs"></ul>
-    <div class="btns"><button class="ghost" id="vOtro">+ Agregar otro documento</button><button class="ghost" id="vEditar">Editar o borrar vehículo</button></div>
+    <div class="btns"><button class="ghost" id="vOtro">+ Agregar otro documento</button><button class="ghost" id="vPub">Enlace público / NFC</button><button class="ghost" id="vEditar">Editar o borrar vehículo</button></div>
     <p class="note" id="vNota"></p>
   </div>
 </div>
@@ -430,6 +433,31 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     <label class="fld">Nota (opcional)<input id="dNota" type="text" autocomplete="off"></label>
     <p class="err" id="dErr" role="alert"></p>
     <div class="btns"><button class="ghost danger" id="dBorrar">Borrar documento</button><button class="primary" id="dGuardar">Guardar</button></div>
+  </div>
+</div>
+
+<!-- enlace público -->
+<div class="sheet" id="pub" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pubTit">
+    <div class="dhead"><span class="plate" id="pubPat"></span><h2 id="pubTit">Enlace de solo lectura<small>Para una tarjeta NFC o un código en el vehículo</small></h2><button class="xbtn" data-close aria-label="Cerrar">×</button></div>
+    <p class="note">Quien abre el enlace ve los documentos vigentes de este vehículo y sus fotos o PDF, sin poder cambiar nada. Se actualiza solo cuando renuevas un documento: no hay que volver a grabar la tarjeta.</p>
+    <div id="pubSinCuenta" hidden class="box" style="padding:0">
+      <p>Para crear el enlace necesitas entrar a tu cuenta: los documentos tienen que estar en internet.</p>
+      <div class="btns"><button class="primary" id="pubIrCuenta">Ir a mi cuenta</button></div>
+    </div>
+    <div id="pubActivo" hidden style="display:grid;gap:10px">
+      <label class="fld">Enlace<input id="pubUrl" type="text" readonly></label>
+      <p class="sync pubest" id="pubEstado"></p>
+      <div class="btns"><button class="ghost" id="pubCopiar">Copiar</button><button class="ghost" id="pubAbrir">Abrir</button></div>
+      <button class="primary" id="pubNfc" hidden>Grabar en tarjeta NFC</button>
+      <p class="note" id="pubNfcNota">Para grabarlo en una tarjeta NFC: ábrelo en Chrome de un teléfono Android y aparecerá el botón «Grabar en tarjeta NFC». En iPhone, copia el enlace y grábalo con una app como «NFC Tools» (registro de tipo URL).</p>
+    </div>
+    <fieldset class="pubdocs"><legend>Qué se muestra</legend><div id="pubDocs" style="display:grid;gap:6px"></div></fieldset>
+    <div id="pubNuevo" hidden class="btns"><button class="primary" id="pubCrear">Crear enlace</button></div>
+    <details class="edit" id="pubMas"><summary>Cambiar o desactivar el enlace</summary>
+      <fieldset><div class="btns"><button class="ghost" id="pubCambiar">Cambiar enlace</button><button class="ghost danger" id="pubQuitar">Desactivar enlace</button></div></fieldset>
+    </details>
   </div>
 </div>
 
@@ -581,12 +609,17 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       emision: esYmd(d.emision) ? d.emision : '', vence: esYmd(d.vence) ? d.vence : '', nota: txt(d.nota, 300),
       archivos: (Array.isArray(d.archivos) ? d.archivos : []).map(normArchivo).filter(Boolean), ts: txt(d.ts, 40), mod: Number(d.mod) || 0 };
   }
+  function normPub(x) {
+    if (!x || typeof x.token !== 'string' || !/^[A-Za-z0-9_-]{20,64}$/.test(x.token)) return null;
+    return { token: x.token, ocultos: (Array.isArray(x.ocultos) ? x.ocultos : []).map(o => txt(o, 100)) };
+  }
   function normalizar(d) {
     const m = new Map();
     for (const v of (d && Array.isArray(d.vehiculos) ? d.vehiculos : [])) {
       if (!v || !v.id) continue;
       m.set(String(v.id), { id: String(v.id), patente: normPat(v.patente || '') || 'SINPAT', nombre: txt(v.nombre, 120), nota: txt(v.nota, 300),
         noAplica: (Array.isArray(v.noAplica) ? v.noAplica : []).filter(t => BASE.includes(t)), mod: Number(v.mod) || 0,
+        pub: normPub(v.pub),
         docs: (Array.isArray(v.docs) ? v.docs : []).map(normDoc).filter(Boolean) });
     }
     return m;
@@ -598,7 +631,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       if (d && 'ultimoRespaldo' in d) ultimoRespaldo = d.ultimoRespaldo || null;
     }
   }
-  const firmaV = v => JSON.stringify([v.patente, v.nombre, v.nota || '', [...(v.noAplica || [])].sort()]);
+  const firmaPub = p => p ? [p.token, [...p.ocultos].sort()] : null;
+  const firmaV = v => JSON.stringify([v.patente, v.nombre, v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub)]);
   const firmaD = (v, d) => JSON.stringify([v.id, d.tipo, d.nombre || '', d.numero || '', d.emision || '', d.vence || '', d.nota || '', d.archivos.map(a => [a.id, a.nombre, a.mime, a.tam])]);
   function recordarFirmas() {
     firmas = new Map();
@@ -640,7 +674,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const vs = new Map(), ds = new Map();
     for (const d of [a, b]) for (const v of d.vehiculos || []) {
       const pv = vs.get(v.id);
-      if (!pv || (v.mod || 0) > (pv.mod || 0)) vs.set(v.id, { id: v.id, patente: v.patente, nombre: v.nombre || '', nota: v.nota || '', noAplica: v.noAplica || [], mod: v.mod || 0 });
+      if (!pv || (v.mod || 0) > (pv.mod || 0)) vs.set(v.id, { id: v.id, patente: v.patente, nombre: v.nombre || '', nota: v.nota || '', noAplica: v.noAplica || [], pub: v.pub || null, mod: v.mod || 0 });
       for (const x of v.docs || []) { const px = ds.get(x.id); if (!px || (x.mod || 0) > (px.mod || 0)) ds.set(x.id, { ...x, _v: v.id }); }
     }
     for (const [id, v] of vs) { const tb = borr['v:' + id]; if (tb && tb >= (v.mod || 0)) vs.delete(id); }
@@ -656,7 +690,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
   function firmaTotal(d) {
     return JSON.stringify([
-      [...(d.vehiculos || [])].sort(porId).map(v => [v.id, v.patente, v.nombre || '', v.nota || '', [...(v.noAplica || [])].sort(), v.mod || 0,
+      [...(d.vehiculos || [])].sort(porId).map(v => [v.id, v.patente, v.nombre || '', v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub), v.mod || 0,
         [...(v.docs || [])].sort(porId).map(x => [x.id, x.tipo, x.nombre || '', x.numero || '', x.emision || '', x.vence || '', x.nota || '', (x.archivos || []).map(a => a.id), x.mod || 0])]),
       Object.entries(d.borrados || {}).sort()]);
   }
@@ -814,6 +848,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         break;
       }
       await syncArchivos();
+      await syncPublicaciones();
     } catch (e) {
       errorNube = e instanceof TypeError ? 'sin conexión' : (e.message || 'error');
     } finally {
@@ -821,6 +856,76 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       if (otraVez) programarSync(400);
     }
   }
+  // ---------- enlaces públicos de solo lectura (para tarjetas NFC) ----------
+  // Cada vehículo con enlace tiene un token secreto. En la tabla "publicaciones" va una copia de sus documentos vigentes
+  // y en el bucket público "documentos-publicos/<token>/" sus archivos. ver.html los muestra sin cuenta.
+  const BUCKET_PUB = 'documentos-publicos';
+  const KEY_PUB = 'docs-vehiculos-pub:';
+  const pubEstado = {};   // token -> {c:'ok'|'wait'|'warn', t, cuando}
+  const urlVer = token => new URL('ver.html#' + token, urlApp() || 'https://therenadeus.github.io/documentos-vehiculos/').href;
+  function nuevoToken() {
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fotoPublica(v) {
+    const ocultos = v.pub ? v.pub.ocultos : [];
+    return {
+      patente: v.patente, nombre: v.nombre,
+      docs: resumen(v).lista.filter(g => !ocultos.includes(g.k)).map(g => ({
+        nombre: nombreDoc(g.vig), tipo: g.vig.tipo, emision: g.vig.emision, vence: g.vig.vence, numero: g.vig.numero,
+        archivos: g.vig.archivos.map(a => ({ id: a.id, nombre: a.nombre, mime: a.mime, tam: a.tam })) })),
+      noAplica: (v.noAplica || []).map(t => TIPO[t].n),
+      faltan: resumen(v).faltan.map(t => TIPO[t].n),
+    };
+  }
+  async function listarPublicos(token) {
+    const r = await almacen('POST', `/list/${BUCKET_PUB}`, JSON.stringify({ prefix: token + '/', limit: 1000 }), { 'Content-Type': 'application/json' });
+    return (await r.json()).map(o => o.name);
+  }
+  async function borrarPublicos(token) {
+    const nombres = await listarPublicos(token).catch(() => []);
+    if (nombres.length) await almacen('DELETE', `/${BUCKET_PUB}`, JSON.stringify({ prefixes: nombres.map(n => `${token}/${n}`) }), { 'Content-Type': 'application/json' });
+  }
+  async function publicar(v) {
+    const token = v.pub.token, foto = fotoPublica(v), firma = JSON.stringify(foto);
+    let guardada = null; try { guardada = localStorage.getItem(KEY_PUB + token); } catch {}
+    if (guardada === firma) { if (!pubEstado[token]) pubEstado[token] = { c: 'ok', t: 'Publicado' }; return; }
+    pubEstado[token] = { c: 'wait', t: 'Publicando…' }; pintarPub();
+    try {
+      await api(`/rest/v1/publicaciones?on_conflict=token`, { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+        body: { token, user_id: sesion.user.id, vehiculo_id: v.id, datos: foto, actualizado: new Date().toISOString() } });
+      const hay = new Set(await listarPublicos(token));
+      const quiero = new Map(); for (const d of foto.docs) for (const a of d.archivos) quiero.set(a.id, a);
+      for (const [id, a] of quiero) {
+        if (hay.has(id)) continue;
+        const blob = await obtenerBlob(a);
+        await almacen('POST', `/${BUCKET_PUB}/${token}/${id}`, blob, { 'Content-Type': a.mime || 'application/octet-stream', 'x-upsert': 'true' });
+      }
+      const sobran = [...hay].filter(n => !quiero.has(n));
+      if (sobran.length) await almacen('DELETE', `/${BUCKET_PUB}`, JSON.stringify({ prefixes: sobran.map(n => `${token}/${n}`) }), { 'Content-Type': 'application/json' });
+      try { localStorage.setItem(KEY_PUB + token, firma); } catch {}
+      pubEstado[token] = { c: 'ok', t: 'Publicado', cuando: new Date().toISOString() };
+    } catch (e) {
+      pubEstado[token] = { c: 'warn', t: e instanceof TypeError ? 'Sin conexión: se publica sola al volver' : `No se pudo publicar (${e.message || 'error'})` };
+      throw e;
+    } finally { pintarPub(); }
+  }
+  async function syncPublicaciones() {
+    if (!sesion) return;
+    const vigentes = new Map();
+    for (const v of vehiculos.values()) if (v.pub) vigentes.set(v.pub.token, v);
+    let filas = [];
+    try { filas = await api(`/rest/v1/publicaciones?select=token&user_id=eq.${sesion.user.id}`) || []; }
+    catch (e) { if (e.status === 404 || e.code === 'PGRST205') { for (const t of vigentes.keys()) pubEstado[t] = { c: 'warn', t: 'Falta activar los enlaces en Supabase (ejecutar el SQL nuevo)' }; pintarPub(); return; } throw e; }
+    // enlaces de vehículos borrados o cambiados: dejan de funcionar
+    for (const f of filas) if (!vigentes.has(f.token)) {
+      await borrarPublicos(f.token);
+      await api(`/rest/v1/publicaciones?token=eq.${encodeURIComponent(f.token)}`, { method: 'DELETE' });
+      try { localStorage.removeItem(KEY_PUB + f.token); } catch {}
+    }
+    for (const v of vigentes.values()) await publicar(v);
+  }
+
   const pendienteSubir = () => !!sesion && (firmaTotal(datosActuales()) !== nube.firma || archivosPendientes > 0);
   setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 45000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { render(); sincronizar(); } });
@@ -1127,6 +1232,78 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
   $('#vOtro').onclick = () => abrirDoc(activo, { tipo: 'seguro' });
   $('#vEditar').onclick = () => abrirVehForm(activo);
+  $('#vPub').onclick = () => abrirPub(activo);
+
+  // ---------- cuadro enlace público ----------
+  let pubVid = null, confirmarQuitarPub = false, confirmarCambiarPub = false;
+  function abrirPub(id) { pubVid = id; confirmarQuitarPub = confirmarCambiarPub = false; pintarPub(); $('#pub').hidden = false; }
+  function pintarPub() {
+    if ($('#pub').hidden && pubVid === null) return;
+    const v = vehiculos.get(pubVid); if (!v) { $('#pub').hidden = true; return; }
+    $('#pubPat').textContent = fmtPat(v.patente);
+    const sinCuenta = !NUBE || !sesion || sesion.vencida;
+    $('#pubSinCuenta').hidden = !sinCuenta;
+    $('#pubNuevo').hidden = sinCuenta || !!v.pub;
+    $('#pubActivo').hidden = sinCuenta || !v.pub;
+    $('#pubMas').hidden = sinCuenta || !v.pub;
+    // qué documentos se muestran
+    const lista = $('#pubDocs'); lista.replaceChildren();
+    const ocultos = v.pub ? v.pub.ocultos : pubOcultosNuevo;
+    const grupos = resumen(v).lista;
+    if (!grupos.length) lista.append(el('p', 'note', 'Este vehículo todavía no tiene documentos.'));
+    for (const g of grupos) {
+      const l = el('label', 'check'); const c = el('input'); c.type = 'checkbox'; c.checked = !ocultos.includes(g.k);
+      c.onchange = () => {
+        const set = new Set(ocultos); if (c.checked) set.delete(g.k); else set.add(g.k);
+        if (v.pub) { v.pub = { ...v.pub, ocultos: [...set] }; persistir(); } else { pubOcultosNuevo = [...set]; }
+        pintarPub();
+      };
+      l.append(c, el('span', '', nombreDoc(g.vig) + (g.k === 'padron' ? ' (trae datos del dueño)' : '')));
+      lista.append(l);
+    }
+    if (!v.pub) return;
+    const url = urlVer(v.pub.token);
+    $('#pubUrl').value = url;
+    const e = pubEstado[v.pub.token] || (pendienteSubir() ? { c: 'wait', t: 'Cambios por publicar…' } : { c: 'wait', t: 'Publicando…' });
+    $('#pubEstado').replaceChildren(el('i', 'dot ' + e.c), el('span', '', e.t + (e.c === 'ok' && e.cuando ? ` ${hace(e.cuando)}` : '')));
+    $('#pubNfc').hidden = !('NDEFReader' in window);
+    $('#pubNfcNota').hidden = 'NDEFReader' in window;
+    $('#pubQuitar').textContent = confirmarQuitarPub ? 'Clic otra vez: el enlace deja de funcionar' : 'Desactivar enlace';
+    $('#pubCambiar').textContent = confirmarCambiarPub ? 'Clic otra vez: la tarjeta actual deja de funcionar' : 'Cambiar enlace (si perdiste la tarjeta)';
+  }
+  let pubOcultosNuevo = ['padron'];
+  $('#pubCrear').onclick = () => {
+    const v = vehiculos.get(pubVid); if (!v) return;
+    v.pub = { token: nuevoToken(), ocultos: [...pubOcultosNuevo] };
+    pubEstado[v.pub.token] = { c: 'wait', t: 'Publicando…' };
+    persistir(); pintarPub(); programarSync(100);
+  };
+  $('#pubIrCuenta').onclick = () => { cerrar(); mostrar('respaldo'); };
+  $('#pubCopiar').onclick = async () => {
+    try { await navigator.clipboard.writeText($('#pubUrl').value); aviso('Enlace copiado.'); }
+    catch { $('#pubUrl').select(); aviso('Selecciona el enlace y cópialo con Ctrl+C.'); }
+  };
+  $('#pubAbrir').onclick = () => window.open($('#pubUrl').value, '_blank');
+  $('#pubNfc').onclick = async () => {
+    const b = $('#pubNfc'); b.disabled = true; b.textContent = 'Acerca la tarjeta al teléfono…';
+    try { const n = new NDEFReader(); await n.write({ records: [{ recordType: 'url', data: $('#pubUrl').value }] }); aviso('Listo: el enlace quedó grabado en la tarjeta.'); }
+    catch (e) { aviso(e && e.name === 'NotAllowedError' ? 'No hay permiso para usar NFC.' : 'No se pudo grabar la tarjeta. Prueba de nuevo, sin moverla.'); }
+    finally { b.disabled = false; b.textContent = 'Grabar en tarjeta NFC'; }
+  };
+  $('#pubQuitar').onclick = () => {
+    const v = vehiculos.get(pubVid); if (!v || !v.pub) return;
+    if (!confirmarQuitarPub) { confirmarQuitarPub = true; return pintarPub(); }
+    v.pub = null; confirmarQuitarPub = false; persistir(); pintarPub(); programarSync(100);
+    aviso('Enlace desactivado.');
+  };
+  $('#pubCambiar').onclick = () => {
+    const v = vehiculos.get(pubVid); if (!v || !v.pub) return;
+    if (!confirmarCambiarPub) { confirmarCambiarPub = true; return pintarPub(); }
+    v.pub = { token: nuevoToken(), ocultos: v.pub.ocultos }; confirmarCambiarPub = false;
+    pubEstado[v.pub.token] = { c: 'wait', t: 'Publicando…' };
+    persistir(); pintarPub(); programarSync(100);
+    aviso('Enlace nuevo creado. Graba la tarjeta otra vez.');
+  };
 
   // ---------- cuadro datos del vehículo ----------
   let vfId = null, confirmarBorrarVeh = false;
@@ -1320,18 +1497,20 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   function cerrarVisor() { $('#ver').hidden = true; limpiarVisor(); verA = null; }
 
   // ---------- cuadros: cerrar ----------
-  const CUADROS = ['#ver', '#doc', '#vehForm', '#veh'];   // el de arriba primero
+  const CUADROS = ['#ver', '#doc', '#vehForm', '#pub', '#veh'];   // el de arriba primero
   function hayCuadroAbierto() { return CUADROS.some(id => !$(id).hidden); }
   function cerrar() { cerrarVisor(); ed = null; for (const id of CUADROS) $(id).hidden = true; if (vista === 'vehiculos') $('#buscar').focus(); }
   function cerrarArriba() {
     if (!$('#ver').hidden) return cerrarVisor();
     if (!$('#doc').hidden) return cerrarDoc();
     if (!$('#vehForm').hidden) { $('#vehForm').hidden = true; return; }
+    if (!$('#pub').hidden) { $('#pub').hidden = true; pubVid = null; return; }
     cerrar();
   }
   function refrescarCuadros() {
     if (!$('#doc').hidden) return;   // no pisar lo que se está escribiendo
     if (!$('#veh').hidden) { if (vehiculos.has(activo)) abrirVeh(activo); else cerrar(); }
+    if (!$('#pub').hidden) pintarPub();
   }
   document.querySelectorAll('[data-close]').forEach(x => x.onclick = cerrarArriba);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && hayCuadroAbierto()) { e.preventDefault(); cerrarArriba(); } });
