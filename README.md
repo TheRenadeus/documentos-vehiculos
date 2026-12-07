@@ -15,11 +15,12 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 
 ## Activar las cuentas (una sola vez)
 
-Usa el **mismo proyecto de Supabase** que la libreta de fiado: las cuentas son las mismas, pero los datos van en otra tabla y los archivos en otra carpeta.
+Usa su **propio proyecto de Supabase** (aparte del de la libreta de fiado), con sus propias cuentas de correo y contraseña.
 
-1. El esquema está en [`supabase/migrations/`](supabase/migrations/): crea la tabla `flotas` y el bucket privado `documentos-vehiculos`, con reglas para que cada cuenta solo vea lo suyo. Con la integración de Supabase con GitHub se aplica solo al llegar a `main`; si no, pegarlo en **SQL Editor** y ejecutarlo.
-2. En **Authentication → URL Configuration → Redirect URLs**, agregar `https://therenadeus.github.io/documentos-vehiculos/` (para que los correos de confirmar cuenta y cambiar contraseña vuelvan a esta página y no a la libreta).
-3. [`config.js`](config.js) ya tiene la *Project URL* y la clave pública del proyecto. Nunca poner ahí la clave *service_role* / *secret*.
+1. En **SQL Editor**, ejecutar el esquema de [`supabase/migrations/`](supabase/migrations/): crea la tabla `flotas` y el bucket privado `documentos-vehiculos`, con reglas para que cada cuenta solo vea lo suyo.
+2. En **Authentication → URL Configuration**, poner como *Site URL* `https://therenadeus.github.io/documentos-vehiculos/` (es adonde llevan los correos de confirmar cuenta y de cambiar contraseña).
+3. Opcional: en **Authentication → Sign In / Providers → Email**, desactivar *Confirm email* si no se quiere confirmar el correo al crear la cuenta.
+4. [`config.js`](config.js) tiene la *Project URL* y la clave pública del proyecto. Nunca poner ahí la clave *secret* / *service_role*.
 
 El plan gratis de Supabase trae 1 GB para archivos: alcanza para varios miles de fotos achicadas.
 
