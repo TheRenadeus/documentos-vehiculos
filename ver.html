@@ -52,7 +52,7 @@ dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-
 .hoja{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in}
 .hoja img,.hoja canvas{display:block;width:100%;height:auto;border:0;border-radius:0}
 .cargando{display:grid;place-items:center;min-height:180px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
-.orig{justify-self:end;font-size:.85rem;color:var(--muted)}
+.pdfnat{display:block;width:100%;height:80vh;border:1px solid var(--line);border-radius:10px;background:#fff}
 .lb{position:fixed;inset:0;z-index:10;background:#0B1115;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
 .lb img{display:block;width:100%;height:auto;margin:auto;transition:width .15s}
 .lb.zoom img{width:220%;max-width:none}
@@ -199,8 +199,18 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
       document.head.append(sc);
     }));
   }
+  // Con visor de PDF en el navegador (computadores) se muestra el archivo original incrustado.
+  // En celulares, que no muestran PDF dentro de una página, se dibujan sus páginas completas con pdf.js, sin cambiar nada.
+  const visorNativo = navigator.pdfViewerEnabled === true && !matchMedia('(pointer: coarse)').matches;
   async function dibujarPdfs(lista) {
     if (!lista.length) return;
+    if (visorNativo) {
+      for (const p of lista) {
+        const f = el('iframe', 'pdfnat'); f.src = p.url + '#view=FitH'; f.title = `${p.titulo}: ${p.nombre}`;
+        p.caja.replaceChildren(f, enlaceOriginal(p));
+      }
+      return;
+    }
     let lib; try { lib = await cargarPdfjs(); } catch { lista.forEach(respaldo); return; }
     for (const p of lista) {
       try {
@@ -213,7 +223,6 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
           const vp = pag.getViewport({ scale: ancho / pag.getViewport({ scale: 1 }).width });
           const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
           await pag.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-          recortarBlanco(cv);
           const b = el('button', 'hoja'); b.type = 'button';
           const alt = `${p.titulo}${n > 1 ? `, página ${i} de ${doc.numPages}` : ''}`;
           b.setAttribute('aria-label', `Ver en grande: ${alt}`); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', alt);
@@ -221,25 +230,14 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
           p.caja.append(b);
         }
         if (doc.numPages > n) p.caja.append(el('p', 'sin', `El PDF tiene ${doc.numPages} páginas; aquí se muestran las primeras ${n}.`));
-        const o = el('a', 'orig', 'Descargar PDF original'); o.href = p.url; o.download = p.nombre; p.caja.append(o);
+        p.caja.append(enlaceOriginal(p));
       } catch { respaldo(p); }
     }
   }
-  // muchos PDF (permisos, SOAP en línea) ocupan media hoja: se corta el blanco de abajo para que no quede un hueco
-  function recortarBlanco(cv) {
-    try {
-      const ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
-      const px = ctx.getImageData(0, 0, w, h).data;
-      let ultima = 0;
-      for (let y = h - 1; y >= 0 && !ultima; y -= 2) {
-        const fila = y * w * 4;
-        for (let x = 0; x < w; x += 3) { const i = fila + x * 4; if (px[i] < 235 || px[i + 1] < 235 || px[i + 2] < 235) { ultima = y; break; } }
-      }
-      const alto = Math.min(h, ultima + Math.round(w * 0.04));
-      if (ultima && alto < h * 0.9) {
-        const img = ctx.getImageData(0, 0, w, alto); cv.height = alto; ctx.putImageData(img, 0, 0);
-      }
-    } catch {}
+  function enlaceOriginal(p) {
+    const o = el('a', 'pdf'); o.href = p.url; o.target = '_blank'; o.rel = 'noopener';
+    o.append(el('span', '', `Abrir el PDF original: ${p.nombre}`), el('b', '', '↗'));
+    return o;
   }
   function respaldo(p) {   // si no se puede dibujar, queda el botón para abrirlo
     const link = el('a', 'pdf'); link.href = p.url; link.target = '_blank'; link.rel = 'noopener';
