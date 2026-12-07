@@ -3,3 +3,6 @@
 vehiculos-respaldo-*.json
 .DS_Store
 Thumbs.db
+
+# documentos de ejemplo para probar (se entregan aparte, no van publicados)
+ejemplos/
