@@ -114,7 +114,7 @@ kbd{font-family:var(--body);font-size:.78em;border:1px solid var(--line);border-
 .tstats b{font-family:var(--display);font-size:1.25rem}
 .tlist{list-style:none;margin:0;padding:0;display:grid;max-height:56vh;overflow:auto}
 .tlist li{border-top:1px solid var(--line)}
-.tlist button{display:grid;grid-template-columns:4.2em auto 1fr;gap:8px;align-items:center;width:100%;min-width:0;padding:8px 4px;border:0;border-radius:8px;background:none;text-align:left;font-size:.88rem}
+.tlist button{display:grid;grid-template-columns:5.4em auto 1fr;gap:8px;align-items:center;width:100%;min-width:0;padding:8px 4px;border:0;border-radius:8px;background:none;text-align:left;font-size:.88rem}
 .tlist button:hover{background:var(--sunk)}
 .tlist .h{font-weight:700;font-size:.8rem}
 .tlist .h.venc{color:var(--debt)} .tlist .h.pron{color:var(--warn)} .tlist .h.ok{color:var(--muted)}
@@ -482,7 +482,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   const hoy0 = () => { const h = new Date(); h.setHours(0, 0, 0, 0); return h; };
   const diasHasta = s => Math.round((desdeYmd(s) - hoy0()) / 864e5);
   const fFecha = s => desdeYmd(s).toLocaleDateString('es-CL', { day: 'numeric', month: 'short', year: 'numeric' });
-  const fCorta = s => { const d = desdeYmd(s); return `${d.getDate()} ${MES_C[d.getMonth()]}`; };
+  const fCorta = s => { const d = desdeYmd(s); return `${d.getDate()} ${MES_C[d.getMonth()]}` + (d.getFullYear() !== new Date().getFullYear() ? ` ${String(d.getFullYear()).slice(2)}` : ''); };
   const cuantos = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
   const fTam = b => b >= 1e6 ? (b / 1e6).toLocaleString('es-CL', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
   const nombreDoc = d => d.tipo === 'otro' ? (d.nombre || 'Otro documento') : TIPO[d.tipo].n;
