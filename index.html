@@ -424,6 +424,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     <p class="note" id="dSug"></p>
     <label class="fld">N° o folio (opcional)<input id="dNumero" type="text" autocomplete="off"></label>
     <div class="fld"><span>Archivos (fotos o PDF)</span>
+      <p id="dPdf" hidden></p>
       <div class="drop" id="dDrop">
         <ul class="flist" id="dFiles"></ul>
         <label class="ghost upl">Subir foto o PDF…<input id="dFile" type="file" accept="image/*,application/pdf" multiple hidden></label>
@@ -1354,7 +1355,22 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (t.sug === 'nunca') { $('#dNoVence').checked = true; $('#dVence').value = ''; $('#dVence').disabled = true; $('#dSug').textContent = 'El padrón no vence: solo se cambia si se vende el vehículo.'; ed.sugerido = true; return; }
     if (s && (!$('#dVence').value || ed.sugerido) && !$('#dNoVence').checked) { $('#dVence').value = s; ed.sugerido = true; $('#dSug').textContent = nota; }
   }
+  // Permiso, SOAP, revisión técnica y padrón vienen como PDF con firma electrónica y código QR: ese archivo es el
+  // documento original (el que la Contraloría acepta en digital). Una foto del papel no lo es, así que lo recordamos.
+  const ORIGEN_PDF = { permiso: 'la municipalidad', soap: 'la aseguradora', revision: 'la planta de revisión técnica', padron: 'el Registro Civil' };
+  function pintarAvisoPdf() {
+    const p = $('#dPdf'), de = ed && ORIGEN_PDF[tipoSel.value];
+    const hayPdf = !!ed && ed.archivos.some(a => a.mime === 'application/pdf');
+    p.hidden = !de || hayPdf;
+    if (p.hidden) return;
+    const soloFotos = ed.archivos.length > 0;
+    p.className = soloFotos ? 'banner' : 'note';
+    p.textContent = soloFotos
+      ? `Subiste solo fotos. Si tienes el PDF que te entregó ${de}, súbelo también: es el documento original, con su firma electrónica y su código QR, y es el que conviene mostrar en un control.`
+      : `Si tienes el PDF que te entregó ${de}, súbelo en vez de una foto: es el documento original, con su firma electrónica y su código QR.`;
+  }
   function pintarTipo() {
+    pintarAvisoPdf();
     $('#dNombreF').hidden = tipoSel.value !== 'otro';
     $('#dTit').firstChild.textContent = tipoSel.value === 'otro' ? ($('#dNombre').value.trim() || 'Otro documento') : TIPO[tipoSel.value].n;
   }
@@ -1394,6 +1410,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       x.onclick = () => { ed.archivos = ed.archivos.filter(z => z !== a); if (!a.blob) ed.quitados.push(a.id); pintarArchivos(); };
       li.append(ch, el('span', 'fn note', fTam(a.tam) + (a.blob ? ' · nuevo' : '')), x); ul.append(li);
     }
+    pintarAvisoPdf();
   }
   async function achicar(f) {
     const bmp = await createImageBitmap(f);
