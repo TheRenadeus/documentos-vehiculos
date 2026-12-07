@@ -7,5 +7,8 @@
 // Si se dejan vacías, la página funciona igual pero guarda solo en el equipo.
 window.VEHICULOS_CONFIG = {
   supabaseUrl: 'https://nsgaqfzuvqlzdlwpfyyh.supabase.co',
-  supabaseKey: 'sb_publishable_MucYI_owzEnRAoJFWQnS6g_7vvbI0jX'
+  supabaseKey: 'sb_publishable_MucYI_owzEnRAoJFWQnS6g_7vvbI0jX',
+  // Para la página de precios (precios.html): número de WhatsApp con código de país, por ejemplo '56912345678'.
+  // Si se deja vacío, los botones "Pedir" llevan a la app.
+  contacto: { whatsapp: '' }
 };
