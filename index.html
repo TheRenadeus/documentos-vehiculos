@@ -445,7 +445,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
 
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastUndo">Deshacer</button></div>
 
-<script src="config.js"></script>
+<script src="config.js?v=3"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -679,7 +679,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     sesion = s;
     try { if (s) localStorage.setItem(KEY_SES, JSON.stringify(s)); else localStorage.removeItem(KEY_SES); } catch {}
   }
-  const sesionDe = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000, user: { id: j.user.id, email: j.user.email } });
+  const sesionDe = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (Number(j.expires_in) || 3600) * 1000, user: { id: j.user.id, email: j.user.email }, proyecto: CFG.supabaseUrl });
   async function asegurarToken() {
     if (sesion.expires_at - 60e3 > Date.now()) return;
     try {
@@ -697,10 +697,21 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const mismoUsuario = sesion && sesion.user.id === s.user.id;
     guardarSesion(s);
     if (!mismoUsuario) { cargar(); render(); }
-    const anon = leerLocal(KEY_BASE);
-    anonPendiente = anon && Array.isArray(anon.vehiculos) && anon.vehiculos.length ? anon : null;
+    anonPendiente = datosSueltos();
     pintarCuenta(); pintarNube();
     await sincronizar();
+  }
+  function datosSueltos() {
+    const claves = [], vehs = [];
+    try {
+      for (const k of Object.keys(localStorage)) {
+        if (k !== KEY_BASE && !k.startsWith(KEY_BASE + ':')) continue;
+        if (k === claveLocal()) continue;
+        const d = leerLocal(k);
+        if (d && Array.isArray(d.vehiculos) && d.vehiculos.length) { claves.push(k); vehs.push(...d.vehiculos); }
+      }
+    } catch {}
+    return vehs.length ? { vehiculos: vehs, claves } : null;
   }
   async function salir() {
     try { await api('/auth/v1/logout', { method: 'POST' }); } catch {}
@@ -1445,7 +1456,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     $('#cbAnon').hidden = !a;
     if (a) {
       const n = a.vehiculos.length, nd = a.vehiculos.reduce((s, v) => s + (v.docs || []).length, 0);
-      $('#cbAnonTxt').textContent = `Este equipo tiene datos guardados sin cuenta (${cuantos(n, 'vehículo', 'vehículos')}, ${cuantos(nd, 'documento', 'documentos')}). ¿Los pasamos a tu cuenta?`;
+      $('#cbAnonTxt').textContent = `Este equipo tiene vehículos guardados fuera de esta cuenta (${cuantos(n, 'vehículo', 'vehículos')}, ${cuantos(nd, 'documento', 'documentos')}). ¿Los pasamos a tu cuenta?`;
     }
   }
   function traducir(e) {
@@ -1504,7 +1515,11 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   $('#cbAnonSi').onclick = async () => {
     const f = fusionar(datosActuales(), { vehiculos: anonPendiente.vehiculos, borrados: {} });
     aplicarDatos(f, false); persistir(); render();
-    try { localStorage.removeItem(KEY_BASE); } catch {}
+    // los archivos se vuelven a subir a esta cuenta
+    for (const v of anonPendiente.vehiculos) for (const d of v.docs || []) for (const a of d.archivos || []) {
+      try { const x = await idb.get(a.id); if (x && x.blob) { x.subido = false; await idb.put(a.id, x); } } catch {}
+    }
+    for (const k of anonPendiente.claves) try { localStorage.removeItem(k); } catch {}
     anonPendiente = null; await contarPendientes(); pintarCuenta(); pintarNube(); programarSync(300);
     aviso('Listo: los vehículos de este equipo quedaron en tu cuenta.');
   };
@@ -1530,7 +1545,21 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
 
   // ---------- arranque ----------
-  if (NUBE) { const s = leerLocal(KEY_SES); if (s && s.user && s.user.id) sesion = s; }
+  if (NUBE) {
+    const s = leerLocal(KEY_SES);
+    if (s && s.user && s.user.id && s.proyecto === CFG.supabaseUrl) sesion = s;
+    else if (s) {
+      // la sesión era de otro proyecto de Supabase: sus datos quedan en este equipo (sin cuenta) para pasarlos a la cuenta nueva
+      guardarSesion(null);
+      if (s.user && s.user.id) {
+        const vieja = leerLocal(`${KEY_BASE}:${s.user.id}`), base = leerLocal(KEY_BASE);
+        if (vieja && Array.isArray(vieja.vehiculos) && vieja.vehiculos.length) {
+          const f = fusionar(base || { vehiculos: [], borrados: {} }, { vehiculos: vieja.vehiculos, borrados: {} });
+          try { localStorage.setItem(KEY_BASE, JSON.stringify({ ...(base || {}), app: 'docs-vehiculos', v: 1, vehiculos: f.vehiculos, borrados: f.borrados, nube: { version: 0, firma: '', sincronizado: null } })); localStorage.removeItem(`${KEY_BASE}:${s.user.id}`); } catch {}
+        }
+      }
+    }
+  }
   cargar(); render(); revisarAvisos(); pintarNube(); pintarCuenta();
   contarPendientes().then(pintarNube);
   leerRetornoAuth().then(() => sincronizar());
