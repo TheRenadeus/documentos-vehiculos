@@ -109,8 +109,8 @@ section.wrap{padding:64px 20px 0}
 .shead h2{font-size:clamp(1.6rem,3.4vw,2.2rem)}
 .shead p{color:var(--muted);margin-top:8px}
 
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
-@media (max-width:900px){.plans{grid-template-columns:1fr;max-width:560px}}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:860px}
+@media (max-width:760px){.plans{grid-template-columns:1fr;max-width:560px}}
 .plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-sm)}
 .plan.main{border:2px solid var(--pen)}
 .plan .tag{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--pen-soft);color:var(--pen)}
@@ -272,7 +272,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
         <p class="price"><b class="num">$12.990</b><span>pago único</span><small>Incluye la tarjeta y el primer año. IVA incluido.</small></p>
         <p class="renov">Desde el segundo año: <b>$9.990 al año</b></p>
         <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tarjeta NFC impresa y grabada con el enlace de tu vehículo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tarjeta NFC grabada con el enlace de tu vehículo</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Se ven los PDF y fotos originales, sin descargar nada</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>La app te muestra qué vence y cuándo</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tú eliges qué documentos se muestran</li>
@@ -297,20 +297,6 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
         <a class="btn sec" href="#flotas">Calcular mi flota</a>
       </article>
 
-      <article class="plan" aria-labelledby="pRev">
-        <span class="tag">Con tu marca</span>
-        <div>
-          <h3 id="pRev">Revendedores</h3>
-          <p class="para">Automotoras, plantas de revisión técnica, corredores de seguros.</p>
-        </div>
-        <p class="price"><b class="num">$5.000</b><span>+ IVA por tarjeta</span><small>Desde 50 tarjetas.</small></p>
-        <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tarjetas impresas con tu logo</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Para regalar con la venta, la revisión o la póliza, o para revender</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tu cliente activa su tarjeta y sube sus documentos</li>
-        </ul>
-        <a class="btn sec pedir" data-plan="Revendedores" href="./">Cotizar tarjetas</a>
-      </article>
     </div>
   </section>
 
@@ -328,7 +314,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
         </tbody>
       </table>
     </div>
-    <p class="fine">Los precios para personas incluyen IVA. Los de flotas y revendedores son más IVA.</p>
+    <p class="fine">Los precios para personas incluyen IVA. Los de flotas son más IVA.</p>
   </section>
 
   <section id="flotas" class="wrap" aria-labelledby="tFlotas">
@@ -411,7 +397,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
 </div>
 <footer>
   <div class="wrap">
-    <p>Precios en pesos chilenos. Personas: IVA incluido. Flotas y revendedores: más IVA.</p>
+    <p>Precios en pesos chilenos. Personas: IVA incluido. Flotas: más IVA.</p>
   </div>
 </footer>
 
@@ -425,8 +411,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
   if (!wa) return;
   const textos = {
     Persona: 'Hola, quiero pedir una tarjeta para mi vehículo.',
-    Flotas: 'Hola, quiero cotizar el plan para flotas.',
-    Revendedores: 'Hola, quiero cotizar tarjetas con mi logo.'
+    Flotas: 'Hola, quiero cotizar el plan para flotas.'
   };
   document.querySelectorAll('.pedir').forEach(a => {
     a.href = 'https://wa.me/' + wa + '?text=' + encodeURIComponent(textos[a.dataset.plan] || textos.Persona);
