@@ -62,6 +62,24 @@ dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-
 .na{color:var(--muted);font-size:.9rem;margin:0;padding:0 4px}
 .estado{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center;display:grid;gap:10px;justify-items:center}
 .estado button{border:0;border-radius:10px;padding:12px 18px;background:var(--pen);color:var(--pen-ink);font:inherit;font-weight:700;min-height:44px}
+.cabeza{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cabeza .pic{width:min(46vw,230px);flex:none}
+.cabeza .pic svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.choqueBtn{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:2px solid #F08A7E;border-radius:12px;background:transparent;color:#FFD9D3;font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer}
+.choqueBtn[aria-expanded="true"]{background:#B3362A;color:#fff;border-color:#B3362A}
+.choque{background:var(--surface);border:2px solid var(--debt);border-radius:14px;padding:16px;display:grid;gap:12px}
+.choque h2{font-size:1.2rem;color:var(--debt)}
+.llamar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.llamar a{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:12px;background:var(--debt);color:#fff;text-decoration:none;font-weight:700;min-height:64px;text-align:center}
+.llamar a b{font-family:var(--display);font-size:1.6rem;line-height:1}
+.llamar a span{font-size:.8rem;font-weight:600}
+.contacto{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--sunk)}
+.contacto a{border-radius:10px;padding:10px 14px;background:var(--pen);color:var(--pen-ink);font-weight:700;text-decoration:none}
+.choque ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.choque .seg{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:var(--sunk);font-size:.95rem}
+.choque .seg b{font-family:var(--display)}
+.choque .copiar{justify-self:start;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.choque .nota{color:var(--muted);font-size:.85rem;margin:0}
 footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px;line-height:1.6}
 </style>
 </head>
@@ -70,18 +88,21 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
   <div class="wrap">
     <p class="kicker"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>Documentos del vehículo</p>
     <div id="cab" hidden>
-      <span class="plate" id="pat"></span>
+      <div class="cabeza"><span class="plate" id="pat"></span><span class="pic" id="pic"></span></div>
       <h1 id="nom"></h1>
       <div class="resumen" id="res" role="status"></div>
+      <button class="choqueBtn" id="choqueBtn" type="button" aria-expanded="false" aria-controls="choque">¿Tuviste un choque o un accidente? Qué hacer</button>
     </div>
   </div>
 </header>
+<section class="wrap" id="choqueWrap" hidden style="padding:14px 14px 0"><div class="choque" id="choque"></div></section>
 <main class="wrap" id="cuerpo">
   <div class="estado" id="estado"><p>Cargando los documentos…</p></div>
 </main>
 <footer class="wrap" id="pie" hidden></footer>
 
 <script src="config.js?v=3"></script>
+<script src="comun.js?v=1"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -128,6 +149,9 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
     $('#pat').textContent = fmtPat(d.patente);
     $('#nom').textContent = d.nombre || '';
     $('#nom').hidden = !d.nombre;
+    const ficha = d.ficha && typeof d.ficha === 'object' ? d.ficha : (window.DV ? DV.fichaDeTexto(d.nombre) : {});
+    if (window.DV) $('#pic').innerHTML = DV.dibujo(ficha, { alt: `Dibujo del vehículo${ficha.color ? ', color ' + ficha.color : ''}` });
+    armarChoque(d);
     const docs = Array.isArray(d.docs) ? d.docs : [];
     const est = docs.map(estado);
     const venc = est.filter(x => x.c === 'venc').length, pron = est.filter(x => x.c === 'pron').length;
@@ -153,6 +177,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
       fila('Vence', x.vence ? fFecha(x.vence) : 'No vence');
       fila('Emitido', x.emision ? fFecha(x.emision) : '');
       fila('N°', x.numero || '');
+      fila(x.tipo === 'soap' || x.tipo === 'seguro' ? 'Compañía' : 'Emitido por', x.emisor || '');
       card.append(top, dl);
       const fs = el('div', 'files');
       for (const a of Array.isArray(x.archivos) ? x.archivos : []) {
@@ -189,6 +214,58 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
       el('div', '', 'Información publicada por el dueño del vehículo. Vista de solo lectura.'),
       el('div', '', `Estado calculado al ${ahora}`), act ? el('div', '', `Última actualización: ${act}`) : '');
   }
+  // ---------- en caso de choque ----------
+  // Números de emergencia de Chile, pasos simples y los datos del SOAP y del seguro publicados por el dueño.
+  function armarChoque(d) {
+    const box = $('#choque'); box.replaceChildren();
+    box.append(el('h2', '', 'En caso de choque o accidente'));
+    const ll = el('div', 'llamar');
+    for (const [n, q] of [['133', 'Carabineros'], ['131', 'Ambulancia (SAMU)'], ['132', 'Bomberos']]) {
+      const a = el('a'); a.href = 'tel:' + n; a.append(el('b', '', n), el('span', '', q)); ll.append(a);
+    }
+    box.append(ll);
+    const c = d.contacto;
+    if (c && (c.nombre || c.tel)) {
+      const k = el('div', 'contacto'); k.append(el('span', '', `Avisar a: ${c.nombre || 'contacto del dueño'}${c.tel ? ' · ' + c.tel : ''}`));
+      if (c.tel) { const a = el('a', '', 'Llamar'); a.href = 'tel:' + c.tel.replace(/[^\d+]/g, ''); k.append(a); }
+      box.append(k);
+    }
+    const pasos = el('ol');
+    for (const t of [
+      'Detén el vehículo, enciende las luces de emergencia y pon los triángulos. Si es seguro, sal por el lado de la vereda.',
+      'Si hay personas lesionadas, llama al 131 y al 133. No muevas a los heridos, salvo que haya peligro de incendio.',
+      'Si solo hay daños materiales, intercambien nombre, RUT, teléfono, patente y compañía de seguros. Saca fotos de los vehículos, las patentes y el lugar.',
+      'Deja constancia en Carabineros: la pide la compañía de seguros para cubrir el siniestro. Si el otro conductor se va o no quiere dar sus datos, llama al 133.',
+      'Avisa a tu compañía de seguros lo antes posible, con el número de póliza.',
+    ]) pasos.append(el('li', '', t));
+    box.append(pasos);
+    const docs = Array.isArray(d.docs) ? d.docs : [];
+    const seg = docs.filter(x => x.tipo === 'soap' || x.tipo === 'seguro');
+    const lineas = [`Patente: ${fmtPat(d.patente)}${d.nombre ? ` (${d.nombre})` : ''}`];
+    for (const x of seg) {
+      const s = el('div', 'seg');
+      s.append(el('b', '', x.tipo === 'soap' ? 'SOAP (seguro obligatorio)' : (x.nombre || 'Seguro')));
+      if (x.emisor) s.append(el('span', '', `Compañía: ${x.emisor}`));
+      if (x.numero) s.append(el('span', '', `N° de póliza: ${x.numero}`));
+      if (x.vence) s.append(el('span', '', `Vigente hasta: ${fFecha(x.vence)}`));
+      box.append(s);
+      lineas.push(`${x.tipo === 'soap' ? 'SOAP' : (x.nombre || 'Seguro')}: ${[x.emisor, x.numero ? 'póliza ' + x.numero : '', x.vence ? 'vence ' + fFecha(x.vence) : ''].filter(Boolean).join(', ')}`);
+    }
+    if (!seg.length) box.append(el('p', 'nota', 'El dueño no publicó el SOAP ni el seguro en esta tarjeta.'));
+    const cp = el('button', 'copiar', 'Copiar datos del vehículo y del seguro'); cp.type = 'button';
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(lineas.join('\n')); cp.textContent = 'Copiado: pégalo en WhatsApp o en un mensaje'; }
+      catch { cp.textContent = 'No se pudo copiar'; }
+    };
+    box.append(cp, el('p', 'nota', 'El SOAP cubre las lesiones de las personas, no los daños de los vehículos: esos los cubre el seguro automotriz, si hay uno.'));
+    const b = $('#choqueBtn');
+    b.onclick = () => {
+      const abrir = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(abrir)); $('#choqueWrap').hidden = !abrir;
+      if (abrir) $('#choqueWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+
   // ---------- PDF dibujados en la misma página (pdf.js, incluido en vendor/) ----------
   let pdfjs = null;
   function cargarPdfjs() {

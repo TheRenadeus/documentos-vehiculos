@@ -13,12 +13,19 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 - **Exportar para Excel** (todo o por mes) y **respaldo** en un archivo `.json` con las fotos y PDF incluidos.
 - **Enlace público por vehículo (para tarjeta NFC)**: un enlace secreto de solo lectura (`ver.html#<token>`) que muestra los documentos vigentes con sus fotos y PDF, sin cuenta. Se actualiza solo al renovar. Se elige qué documentos mostrar (el padrón va oculto por defecto), y se puede cambiar o desactivar. En Chrome de Android se graba directo en la tarjeta con el botón «Grabar en tarjeta NFC».
 - Las fotos grandes se achican solas (máx. 2200 px) para no gastar espacio. Límite: 15 MB por archivo.
+- **Lectura del PDF**: al subir el PDF original (permiso, SOAP, revisión técnica, padrón) se leen solos el vencimiento, la emisión, el número, quién lo emite y los datos del vehículo (marca, modelo, año, color, motor, chasis). Avisa si la patente del PDF no calza o si el PDF es de otro documento. Se lee en el navegador, con pdf.js; no se manda a ningún lado. Las fotos no se leen (eso necesitaría OCR).
+- **Dibujo del vehículo**: se arma solo con el tipo (auto, camioneta, SUV, furgón, moto, camión, bus) y el color que vienen en los documentos; aparece en la lista, en el vehículo y en la página de la tarjeta. Se puede corregir en «Editar».
+- **Dónde renovar**: lo vencido o lo que falta trae el enlace a la página oficial (ChileAtiende, CMF). En cada vehículo, enlaces para revisar multas impagas y anotaciones vigentes (copia la patente para pegarla).
+- **En caso de choque**: la página de la tarjeta tiene un botón con 133, 131 y 132, los pasos a seguir, los datos del SOAP y del seguro, y un contacto de emergencia opcional.
+- **Lecturas de la tarjeta**: en «Enlace público / NFC» se ve cuándo se abrió el enlace (solo la hora; no se guarda IP ni quién).
+- **Flotas**: conductor a cargo de cada vehículo, enlace para que el conductor mande documentos sin cuenta (`subir.html#<token>`; quedan en una bandeja hasta que el dueño los acepta) e informe para imprimir o guardar como PDF.
+- **Traspaso**: al vender, se genera un código de 12 caracteres; el comprador lo escribe en su cuenta y recibe el vehículo con sus documentos y archivos, y la tarjeta NFC pasa a su cuenta.
 
 ## Activar las cuentas (una sola vez)
 
 Usa su **propio proyecto de Supabase** (aparte del de la libreta de fiado), con sus propias cuentas de correo y contraseña.
 
-1. En **SQL Editor**, ejecutar en orden los archivos de [`supabase/migrations/`](supabase/migrations/): el primero crea la tabla `flotas` y el bucket privado `documentos-vehiculos`; el segundo, la tabla `publicaciones`, la función `ver_vehiculo` y el bucket público `documentos-publicos` para los enlaces de solo lectura. Las reglas hacen que cada cuenta solo vea y cambie lo suyo, y que un enlace solo se pueda abrir sabiendo su token.
+1. En **SQL Editor**, ejecutar en orden los archivos de [`supabase/migrations/`](supabase/migrations/): el primero crea la tabla `flotas` y el bucket privado `documentos-vehiculos`; el segundo, la tabla `publicaciones`, la función `ver_vehiculo` y el bucket público `documentos-publicos` para los enlaces de solo lectura. El tercero agrega el historial de lecturas, el enlace del conductor (tablas `enlaces_conductor` y `envios`, bucket `documentos-entrantes`) y los traspasos (tabla `traspasos`, bucket `traspasos`). Las reglas hacen que cada cuenta solo vea y cambie lo suyo, y que un enlace solo se pueda abrir sabiendo su token.
 2. En **Authentication → URL Configuration**, poner como *Site URL* `https://therenadeus.github.io/documentos-vehiculos/` (es adonde llevan los correos de confirmar cuenta y de cambiar contraseña).
 3. Opcional: en **Authentication → Sign In / Providers → Email**, desactivar *Confirm email* si no se quiere confirmar el correo al crear la cuenta.
 4. [`config.js`](config.js) tiene la *Project URL* y la clave pública del proyecto. Nunca poner ahí la clave *secret* / *service_role*.

@@ -104,6 +104,11 @@ kbd{font-family:var(--body);font-size:.78em;border:1px solid var(--line);border-
 .card .n{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .s{font-size:.85rem;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .s.venc,.s.falta{color:var(--debt)} .s.pron{color:var(--warn)} .s.ok{color:var(--ok)} .s.nada{color:var(--faint);font-weight:500}
+.card{position:relative}
+.card .ctop{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.card .pic{width:74px;height:37px;flex:none;margin:-4px -2px -4px 0}
+.card .pic svg{width:100%;height:100%;display:block}
+.card .cond{font-size:.8rem;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-4px}
 .card.add{border-style:dashed;border-left-width:1px;color:var(--pen);font-weight:600;place-content:center;justify-items:center;min-height:92px}
 
 .today{position:sticky;top:20px;padding:16px;display:grid;gap:12px}
@@ -217,6 +222,24 @@ details.ant li .sp{flex:1}
 details.edit{border:1px solid var(--line);border-radius:12px}
 details.edit summary{padding:10px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:.9rem}
 
+/* ficha del vehículo */
+.vfig{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sunk)}
+.vfig .pic svg{width:100%;height:auto;display:block}
+.vfig dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.88rem}
+.vfig dt{color:var(--muted)} .vfig dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.vfig .hint{grid-column:1/-1;font-size:.8rem;color:var(--muted);margin:0}
+.ofi{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.84rem;color:var(--muted)}
+a.mini{text-decoration:none;color:inherit;display:inline-block}
+.leido{border-radius:10px;padding:9px 12px;background:var(--pen-soft);color:var(--ink);font-size:.86rem;margin:0}
+.leido.mal{background:var(--debt-soft);color:var(--debt);font-weight:600}
+.bandeja{display:grid;gap:8px}
+.bandeja .doc{border-left-color:var(--pen)}
+.lect{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:.88rem;max-height:180px;overflow:auto}
+.lect li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px solid var(--line)}
+.codigo{font-family:var(--display);font-size:1.9rem;font-weight:700;letter-spacing:.14em;text-align:center;padding:12px;border-radius:12px;background:var(--sunk);user-select:all}
+.informe{display:none}
+.vhead .btns > *{flex:none}
+
 /* subir archivos */
 .drop{border:2px dashed var(--line);border-radius:12px;padding:12px;display:grid;gap:8px;justify-items:start}
 .drop.on{border-color:var(--pen);background:var(--pen-soft)}
@@ -239,6 +262,20 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:40;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
 .toast button{border:0;background:none;color:var(--bg);font-weight:700;text-decoration:underline;padding:6px}
 
+@media print{
+  body{background:#fff;color:#000;font-size:11px}
+  .app,.sheet,.toast{display:none!important}
+  .informe{display:block!important;padding:0}
+  .informe h1{font-size:18px;margin:0 0 2px}
+  .informe p{margin:0 0 10px;color:#444}
+  .informe table{width:100%;border-collapse:collapse;font-size:10.5px}
+  .informe th,.informe td{border:1px solid #bbb;padding:4px 6px;white-space:normal;vertical-align:top;text-align:left}
+  .informe th{background:#eee;color:#000;text-transform:none;letter-spacing:0;font-size:10px}
+  .informe tr{break-inside:avoid;cursor:default}
+  .informe .venc,.informe .falta{color:#B3362A;font-weight:700} .informe .pron{color:#8C5900;font-weight:700}
+  .informe .res{display:flex;gap:18px;margin:6px 0 10px;font-size:12px}
+  @page{size:A4 landscape;margin:12mm}
+}
 @media (max-width:1080px){.split{grid-template-columns:1fr}.today{position:static}}
 @media (max-width:820px){
   .app{grid-template-columns:1fr}
@@ -252,6 +289,9 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   .row{flex-wrap:wrap}
   .two{grid-template-columns:1fr}
   .dlg{padding:18px}
+  .vfig{grid-template-columns:1fr}
+  #veh .btns{display:grid;grid-template-columns:1fr 1fr}
+  .vfig .pic{max-width:240px}
 }
 </style>
 </head>
@@ -301,7 +341,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
 
     <!-- POR VENCER -->
     <section id="v-vencer" hidden style="display:grid;gap:16px">
-      <div class="vhead"><div><h1>Por vencer</h1><p>Lo vencido, lo que vence en los próximos 30 días y lo que falta subir.</p></div><button class="ghost" id="bCsvTodo">Exportar todo para Excel</button></div>
+      <div class="vhead"><div><h1>Por vencer</h1><p>Lo vencido, lo que vence en los próximos 30 días y lo que falta subir.</p></div><div class="btns"><button class="ghost" id="bInforme">Imprimir informe</button><button class="ghost" id="bCsvTodo">Exportar todo para Excel</button></div></div>
+      <div class="box panel-box bandeja" id="bandeja" hidden style="max-width:none"><h2 id="bandejaTit">Enviados por conductores</h2><ul class="docs" id="bandejaLista"></ul></div>
       <div class="kpis">
         <div class="kpi panel-box"><span>Vencidos</span><b id="kV" class="num" style="color:var(--debt)">0</b><small id="kVsub"></small></div>
         <div class="kpi panel-box"><span>Vencen en 30 días</span><b id="kP" class="num" style="color:var(--warn)">0</b><small id="kPsub"></small></div>
@@ -368,6 +409,12 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
           <div class="btns"><button class="ghost" id="cbSync" type="button">Sincronizar ahora</button><button class="ghost" id="cbSalir" type="button">Salir de la cuenta</button></div>
         </div>
       </div>
+      <form class="box panel-box" id="recibir">
+        <h2>Recibir un vehículo de otro dueño</h2>
+        <p>Si compraste un vehículo y el dueño anterior te dio un código de traspaso, escríbelo aquí: recibes el vehículo con sus documentos, y su tarjeta NFC sigue funcionando, ahora con tu cuenta.</p>
+        <div class="two"><label class="fld">Código de traspaso<input id="recCodigo" type="text" autocomplete="off" maxlength="16" placeholder="Ej.: K7M2Q9XR4T8B" style="text-transform:uppercase;letter-spacing:.1em"></label><div style="display:grid;align-items:end"><button class="primary" id="recBtn" type="submit">Recibir vehículo</button></div></div>
+        <p class="note" id="recMsg" role="status"></p>
+      </form>
       <div class="box panel-box">
         <h2>Respaldo en un archivo</h2>
         <p>Guarda una copia de todo, con las fotos y PDF incluidos, en un solo archivo. Sirve como copia extra o para pasar los datos a un equipo sin cuenta.</p>
@@ -390,8 +437,12 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   <div class="scrim" data-close></div>
   <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="vTit">
     <div class="dhead"><span class="plate lg" id="vPat"></span><h2 id="vTit">—<small id="vSub"></small></h2><button class="xbtn" data-close aria-label="Cerrar">×</button></div>
+    <div class="vfig" id="vFig"><div class="pic" id="vPic"></div><dl id="vFicha"></dl><p class="hint" id="vFigHint"></p></div>
+    <p class="banner" id="vTras" hidden></p>
+    <div class="bandeja" id="vEnvios" hidden></div>
     <ul class="docs" id="vDocs"></ul>
-    <div class="btns"><button class="ghost" id="vOtro">+ Agregar otro documento</button><button class="ghost" id="vPub">Enlace público / NFC</button><button class="ghost" id="vEditar">Editar o borrar vehículo</button></div>
+    <div class="ofi" id="vOfi"></div>
+    <div class="btns"><button class="ghost" id="vOtro">+ Agregar otro documento</button><button class="ghost" id="vPub">Enlace público / NFC</button><button class="ghost" id="vCond">Enlace para el conductor</button><button class="ghost" id="vEditar">Editar, traspasar o borrar</button></div>
     <p class="note" id="vNota"></p>
   </div>
 </div>
@@ -403,9 +454,15 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     <div class="dhead"><h2 id="vfTit">Vehículo nuevo</h2><button class="xbtn" type="button" data-close aria-label="Cerrar">×</button></div>
     <label class="fld">Patente<input id="vfPat" class="pat" type="text" autocomplete="off" maxlength="10" placeholder="BBCL12"></label>
     <label class="fld">Descripción (marca, modelo, año)<input id="vfNom" type="text" autocomplete="off" placeholder="Ej.: Toyota Hilux 2019 blanca"></label>
-    <label class="fld">Nota (opcional)<input id="vfNota" type="text" autocomplete="off" placeholder="Ej.: la usa Juan, va en la bodega 2"></label>
+    <div class="two">
+      <label class="fld">Tipo<select id="vfTipo"></select></label>
+      <label class="fld">Color<input id="vfColor" type="text" autocomplete="off" placeholder="Se lee del padrón"></label>
+    </div>
+    <label class="fld">Conductor a cargo (opcional)<input id="vfCond" type="text" autocomplete="off" placeholder="Ej.: Juan Pérez"></label>
+    <label class="fld">Nota (opcional)<input id="vfNota" type="text" autocomplete="off" placeholder="Ej.: va en la bodega 2"></label>
+    <p class="note">El dibujo del vehículo se arma solo con el tipo y el color que vienen en el padrón (PDF). Aquí puedes corregirlos.</p>
     <p class="err" id="vfErr" role="alert"></p>
-    <div class="btns"><button class="ghost danger" id="vfBorrar" type="button" hidden>Borrar vehículo</button><button class="primary" id="vfGuardar" type="submit">Guardar</button></div>
+    <div class="btns"><button class="ghost danger" id="vfBorrar" type="button" hidden>Borrar vehículo</button><button class="ghost" id="vfTras" type="button" hidden>Traspasar a otro dueño…</button><button class="primary" id="vfGuardar" type="submit">Guardar</button></div>
   </form>
 </div>
 
@@ -422,13 +479,17 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     </div>
     <label class="check"><input type="checkbox" id="dNoVence"> Este documento no vence</label>
     <p class="note" id="dSug"></p>
-    <label class="fld">N° o folio (opcional)<input id="dNumero" type="text" autocomplete="off"></label>
+    <div class="two">
+      <label class="fld">N° o folio (opcional)<input id="dNumero" type="text" autocomplete="off"></label>
+      <label class="fld" id="dEmisorF">Emitido por (opcional)<input id="dEmisor" type="text" autocomplete="off" placeholder="Aseguradora, municipalidad…"></label>
+    </div>
     <div class="fld"><span>Archivos (fotos o PDF)</span>
+      <p id="dLeido" class="leido" hidden></p>
       <p id="dPdf" hidden></p>
       <div class="drop" id="dDrop">
         <ul class="flist" id="dFiles"></ul>
         <label class="ghost upl">Subir foto o PDF…<input id="dFile" type="file" accept="image/*,application/pdf" multiple hidden></label>
-        <span class="note">También puedes arrastrar los archivos aquí. Las fotos se achican solas para que no ocupen tanto.</span>
+        <span class="note">También puedes arrastrar los archivos aquí. Si subes el PDF, las fechas y el número se llenan solos. Las fotos se achican solas para que no ocupen tanto.</span>
       </div>
     </div>
     <label class="fld">Nota (opcional)<input id="dNota" type="text" autocomplete="off"></label>
@@ -455,10 +516,51 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       <p class="note" id="pubNfcNota">Para grabarlo en una tarjeta NFC: ábrelo en Chrome de un teléfono Android y aparecerá el botón «Grabar en tarjeta NFC». En iPhone, copia el enlace y grábalo con una app como «NFC Tools» (registro de tipo URL).</p>
     </div>
     <fieldset class="pubdocs"><legend>Qué se muestra</legend><div id="pubDocs" style="display:grid;gap:6px"></div></fieldset>
+    <fieldset class="pubdocs"><legend>En caso de choque</legend>
+      <p class="note">La página de la tarjeta tiene un botón «¿Tuviste un choque?» con los números de emergencia, los pasos a seguir y los datos del SOAP y del seguro. Puedes agregar a quién llamar.</p>
+      <div class="two"><label class="fld">Contacto de emergencia<input id="pubCNom" type="text" autocomplete="off" maxlength="60" placeholder="Ej.: María (dueña)"></label><label class="fld">Teléfono<input id="pubCTel" type="tel" autocomplete="off" maxlength="20" placeholder="+56 9 1234 5678"></label></div>
+    </fieldset>
+    <fieldset class="pubdocs" id="pubLectF" hidden><legend>Lecturas de la tarjeta</legend><p class="note" id="pubLectRes"></p><ul class="lect" id="pubLect"></ul></fieldset>
     <div id="pubNuevo" hidden class="btns"><button class="primary" id="pubCrear">Crear enlace</button></div>
     <details class="edit" id="pubMas"><summary>Cambiar o desactivar el enlace</summary>
       <fieldset><div class="btns"><button class="ghost" id="pubCambiar">Cambiar enlace</button><button class="ghost danger" id="pubQuitar">Desactivar enlace</button></div></fieldset>
     </details>
+  </div>
+</div>
+
+<!-- enlace para el conductor -->
+<div class="sheet" id="cond" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="condTit">
+    <div class="dhead"><span class="plate" id="condPat"></span><h2 id="condTit">Enlace para el conductor<small>Para que te mande los documentos nuevos</small></h2><button class="xbtn" data-close aria-label="Cerrar">×</button></div>
+    <p class="note">Quien tenga este enlace puede mandarte fotos o PDF de los documentos de este vehículo, sin cuenta. No puede ver ni borrar nada. Lo que mande queda en «Por vencer», en «Enviados por conductores», hasta que lo aceptes.</p>
+    <div id="condSinCuenta" hidden><p>Para crear el enlace necesitas entrar a tu cuenta.</p><div class="btns"><button class="primary" id="condIrCuenta">Ir a mi cuenta</button></div></div>
+    <div id="condActivo" hidden style="display:grid;gap:10px">
+      <label class="fld">Enlace<input id="condUrl" type="text" readonly></label>
+      <p class="sync pubest" id="condEstado"></p>
+      <div class="btns"><button class="ghost" id="condCopiar">Copiar</button><button class="ghost" id="condWsp">Mandar por WhatsApp</button><button class="ghost danger" id="condQuitar">Desactivar</button></div>
+    </div>
+    <div id="condNuevo" hidden class="btns"><button class="primary" id="condCrear">Crear enlace</button></div>
+  </div>
+</div>
+
+<!-- traspaso -->
+<div class="sheet" id="tras" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="trasTit">
+    <div class="dhead"><span class="plate" id="trasPat"></span><h2 id="trasTit">Traspasar a otro dueño<small>Le pasas el vehículo con todos sus documentos</small></h2><button class="xbtn" data-close aria-label="Cerrar">×</button></div>
+    <div id="trasInicio" style="display:grid;gap:10px">
+      <p>Se genera un código. El comprador crea su cuenta, va a «Cuenta y respaldo» → «Recibir un vehículo de otro dueño» y lo escribe. Recibe el vehículo con sus documentos, fotos y PDF; si tiene tarjeta NFC, sigue funcionando con su cuenta.</p>
+      <p class="note">Cuando el comprador lo reciba, el vehículo sale de tu cuenta. No se pasan tus notas, el conductor ni tu contacto de emergencia. El código sirve 30 días.</p>
+      <div class="btns"><button class="primary" id="trasCrear">Generar código</button></div>
+    </div>
+    <div id="trasActivo" hidden style="display:grid;gap:10px">
+      <p>Dale este código al comprador:</p>
+      <div class="codigo num" id="trasCodigo"></div>
+      <p class="note" id="trasNota"></p>
+      <div class="btns"><button class="ghost" id="trasCopiar">Copiar</button><button class="ghost danger" id="trasCancelar">Cancelar traspaso</button></div>
+    </div>
+    <p class="err" id="trasErr" role="alert"></p>
   </div>
 </div>
 
@@ -472,9 +574,11 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   </div>
 </div>
 
+<div class="informe" id="informe"></div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastUndo">Deshacer</button></div>
 
 <script src="config.js?v=3"></script>
+<script src="comun.js?v=1"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -494,7 +598,10 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   const TIPO = Object.fromEntries(TIPOS.map(t => [t.id, t]));
   const BASE = TIPOS.filter(t => t.base).map(t => t.id);
 
-  let vehiculos = new Map();   // id -> {id, patente, nombre, nota, noAplica:[], mod, docs:[{id,tipo,nombre,numero,emision,vence,nota,archivos:[{id,nombre,mime,tam,ts}],ts,mod}]}
+  // id -> {id, patente, nombre, nota, conductor, noAplica:[], mod, ficha:{tipo,color,marca,modelo,anio,motor,chasis},
+  //        pub:{token,ocultos,contacto}|null, envio:{token}|null, traspaso:{codigo,expira}|null,
+  //        docs:[{id,tipo,nombre,numero,emisor,emision,vence,nota,archivos:[{id,nombre,mime,tam,ts}],ts,mod}]}
+  let vehiculos = new Map();
   let ultimoRespaldo = null, puedeGuardar = true;
   let activo = null, vista = 'vehiculos';
   const ahora = new Date();
@@ -517,6 +624,28 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   const nombreDoc = d => d.tipo === 'otro' ? (d.nombre || 'Otro documento') : TIPO[d.tipo].n;
   const claveDoc = d => d.tipo === 'otro' ? 'otro:' + sinTildes(d.nombre || '').replace(/\s+/g, ' ').trim() : d.tipo;
   const nombreVeh = v => v.nombre || 'Sin descripción';
+  // datos del vehículo para el dibujo: lo leído de los documentos (o puesto a mano) manda; si falta, se saca de la descripción
+  function fichaVeh(v) {
+    const f = { ...DV.fichaDeTexto(v.nombre) };
+    for (const [k, x] of Object.entries(v.ficha || {})) if (x) f[k] = x;
+    return f;
+  }
+  const nombreTipo = t => (DV.TIPOS.find(x => x[0] === t) || [, ''])[1];
+  const descFicha = f => [f.marca, f.modelo, f.anio].filter(Boolean).join(' ') + (f.color ? (f.marca ? ', ' : '') + f.color : '');
+  // dónde renovar o revisar cada cosa: páginas oficiales (ChileAtiende, CMF). No se consulta nada automáticamente.
+  const TRAMITES = {
+    permiso: ['Dónde pagar', 'https://www.chileatiende.gob.cl/fichas/9611', 'Cómo pagar el permiso de circulación (ChileAtiende). En muchas comunas se paga en línea.'],
+    soap: ['Comparar precios', 'https://www.cmfchile.cl/portal/principal/623/w4-article-14682.html', 'Precios del SOAP de cada compañía (Comisión para el Mercado Financiero).'],
+    revision: ['Plantas y requisitos', 'https://www.chileatiende.gob.cl/fichas/86124', 'Requisitos y plantas de revisión técnica (ChileAtiende).'],
+    padron: ['Pedir certificado', 'https://www.chileatiende.gob.cl/fichas/3412-certificado', 'Certificado de inscripción del Registro Civil (ChileAtiende).'],
+  };
+  const VERIFICAR = [['Multas impagas', 'https://www.chileatiende.gob.cl/fichas/3439', 'Registro de multas de tránsito no pagadas (ChileAtiende).'],
+    ['Anotaciones vigentes (dueño, prendas)', 'https://www.chileatiende.gob.cl/fichas/3370', 'Certificado de anotaciones vigentes del Registro Civil (ChileAtiende).']];
+  function enlaceTramite(tipo) {
+    const t = TRAMITES[tipo]; if (!t) return null;
+    const a = el('a', 'mini', t[0] + ' ↗'); a.href = t[1]; a.target = '_blank'; a.rel = 'noopener'; a.title = t[2];
+    return a;
+  }
   const fechaHoy = ahora.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#hoy').textContent = fechaHoy.charAt(0).toUpperCase() + fechaHoy.slice(1);
 
@@ -606,21 +735,32 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
   function normDoc(d) {
     if (!d || !d.id) return null;
-    return { id: String(d.id), tipo: TIPO[d.tipo] ? d.tipo : 'otro', nombre: txt(d.nombre, 80), numero: txt(d.numero, 60),
+    return { id: String(d.id), tipo: TIPO[d.tipo] ? d.tipo : 'otro', nombre: txt(d.nombre, 80), numero: txt(d.numero, 60), emisor: txt(d.emisor, 80),
       emision: esYmd(d.emision) ? d.emision : '', vence: esYmd(d.vence) ? d.vence : '', nota: txt(d.nota, 300),
       archivos: (Array.isArray(d.archivos) ? d.archivos : []).map(normArchivo).filter(Boolean), ts: txt(d.ts, 40), mod: Number(d.mod) || 0 };
   }
   function normPub(x) {
     if (!x || typeof x.token !== 'string' || !/^[A-Za-z0-9_-]{20,64}$/.test(x.token)) return null;
-    return { token: x.token, ocultos: (Array.isArray(x.ocultos) ? x.ocultos : []).map(o => txt(o, 100)) };
+    const c = x.contacto && (x.contacto.nombre || x.contacto.tel) ? { nombre: txt(x.contacto.nombre, 60), tel: txt(x.contacto.tel, 20) } : null;
+    return { token: x.token, ocultos: (Array.isArray(x.ocultos) ? x.ocultos : []).map(o => txt(o, 100)), contacto: c };
   }
+  const FICHA_K = ['tipo', 'color', 'marca', 'modelo', 'anio', 'motor', 'chasis'];
+  function normFicha(f) {
+    const o = {};
+    if (f && typeof f === 'object') for (const k of FICHA_K) if (f[k]) o[k] = txt(f[k], 60);
+    if (o.tipo && !DV.TIPOS.some(t => t[0] === o.tipo)) delete o.tipo;
+    return o;
+  }
+  const normEnvio = x => x && typeof x.token === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(x.token) ? { token: x.token } : null;
+  const normTras = x => x && typeof x.codigo === 'string' && /^[A-Z0-9]{12}$/.test(x.codigo) ? { codigo: x.codigo, expira: txt(x.expira, 40) } : null;
   function normalizar(d) {
     const m = new Map();
     for (const v of (d && Array.isArray(d.vehiculos) ? d.vehiculos : [])) {
       if (!v || !v.id) continue;
       m.set(String(v.id), { id: String(v.id), patente: normPat(v.patente || '') || 'SINPAT', nombre: txt(v.nombre, 120), nota: txt(v.nota, 300),
+        conductor: txt(v.conductor, 80), ficha: normFicha(v.ficha),
         noAplica: (Array.isArray(v.noAplica) ? v.noAplica : []).filter(t => BASE.includes(t)), mod: Number(v.mod) || 0,
-        pub: normPub(v.pub),
+        pub: normPub(v.pub), envio: normEnvio(v.envio), traspaso: normTras(v.traspaso),
         docs: (Array.isArray(v.docs) ? v.docs : []).map(normDoc).filter(Boolean) });
     }
     return m;
@@ -632,9 +772,10 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       if (d && 'ultimoRespaldo' in d) ultimoRespaldo = d.ultimoRespaldo || null;
     }
   }
-  const firmaPub = p => p ? [p.token, [...p.ocultos].sort()] : null;
-  const firmaV = v => JSON.stringify([v.patente, v.nombre, v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub)]);
-  const firmaD = (v, d) => JSON.stringify([v.id, d.tipo, d.nombre || '', d.numero || '', d.emision || '', d.vence || '', d.nota || '', d.archivos.map(a => [a.id, a.nombre, a.mime, a.tam])]);
+  const firmaPub = p => p ? [p.token, [...p.ocultos].sort(), p.contacto ? [p.contacto.nombre, p.contacto.tel] : null] : null;
+  const firmaExtra = v => [v.conductor || '', FICHA_K.map(k => (v.ficha && v.ficha[k]) || ''), v.envio ? v.envio.token : '', v.traspaso ? [v.traspaso.codigo, v.traspaso.expira] : ''];
+  const firmaV = v => JSON.stringify([v.patente, v.nombre, v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub), firmaExtra(v)]);
+  const firmaD = (v, d) => JSON.stringify([v.id, d.tipo, d.nombre || '', d.numero || '', d.emisor || '', d.emision || '', d.vence || '', d.nota || '', d.archivos.map(a => [a.id, a.nombre, a.mime, a.tam])]);
   function recordarFirmas() {
     firmas = new Map();
     for (const v of vehiculos.values()) { firmas.set('v:' + v.id, firmaV(v)); for (const d of v.docs) firmas.set('d:' + d.id, firmaD(v, d)); }
@@ -675,7 +816,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const vs = new Map(), ds = new Map();
     for (const d of [a, b]) for (const v of d.vehiculos || []) {
       const pv = vs.get(v.id);
-      if (!pv || (v.mod || 0) > (pv.mod || 0)) vs.set(v.id, { id: v.id, patente: v.patente, nombre: v.nombre || '', nota: v.nota || '', noAplica: v.noAplica || [], pub: v.pub || null, mod: v.mod || 0 });
+      if (!pv || (v.mod || 0) > (pv.mod || 0)) vs.set(v.id, { id: v.id, patente: v.patente, nombre: v.nombre || '', nota: v.nota || '', conductor: v.conductor || '', ficha: v.ficha || {},
+        noAplica: v.noAplica || [], pub: v.pub || null, envio: v.envio || null, traspaso: v.traspaso || null, mod: v.mod || 0 });
       for (const x of v.docs || []) { const px = ds.get(x.id); if (!px || (x.mod || 0) > (px.mod || 0)) ds.set(x.id, { ...x, _v: v.id }); }
     }
     for (const [id, v] of vs) { const tb = borr['v:' + id]; if (tb && tb >= (v.mod || 0)) vs.delete(id); }
@@ -691,8 +833,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
   function firmaTotal(d) {
     return JSON.stringify([
-      [...(d.vehiculos || [])].sort(porId).map(v => [v.id, v.patente, v.nombre || '', v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub), v.mod || 0,
-        [...(v.docs || [])].sort(porId).map(x => [x.id, x.tipo, x.nombre || '', x.numero || '', x.emision || '', x.vence || '', x.nota || '', (x.archivos || []).map(a => a.id), x.mod || 0])]),
+      [...(d.vehiculos || [])].sort(porId).map(v => [v.id, v.patente, v.nombre || '', v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub), firmaExtra(v), v.mod || 0,
+        [...(v.docs || [])].sort(porId).map(x => [x.id, x.tipo, x.nombre || '', x.numero || '', x.emisor || '', x.emision || '', x.vence || '', x.nota || '', (x.archivos || []).map(a => a.id), x.mod || 0])]),
       Object.entries(d.borrados || {}).sort()]);
   }
 
@@ -849,7 +991,9 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         break;
       }
       await syncArchivos();
+      await syncTraspasos();
       await syncPublicaciones();
+      await syncConductores();
     } catch (e) {
       errorNube = e instanceof TypeError ? 'sin conexión' : (e.message || 'error');
     } finally {
@@ -870,10 +1014,13 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
   function fotoPublica(v) {
     const ocultos = v.pub ? v.pub.ocultos : [];
+    const f = fichaVeh(v), ficha = {};
+    for (const k of ['tipo', 'color', 'marca', 'modelo', 'anio']) if (f[k]) ficha[k] = f[k];   // sin motor ni chasis
     return {
-      patente: v.patente, nombre: v.nombre,
+      patente: v.patente, nombre: v.nombre, ficha,
+      contacto: v.pub && v.pub.contacto ? v.pub.contacto : null,
       docs: resumen(v).lista.filter(g => !ocultos.includes(g.k)).map(g => ({
-        nombre: nombreDoc(g.vig), tipo: g.vig.tipo, emision: g.vig.emision, vence: g.vig.vence, numero: g.vig.numero,
+        nombre: nombreDoc(g.vig), tipo: g.vig.tipo, emision: g.vig.emision, vence: g.vig.vence, numero: g.vig.numero, emisor: g.vig.emisor,
         archivos: g.vig.archivos.map(a => ({ id: a.id, nombre: a.nombre, mime: a.mime, tam: a.tam })) })),
       noAplica: (v.noAplica || []).map(t => TIPO[t].n),
       faltan: resumen(v).faltan.map(t => TIPO[t].n),
@@ -924,7 +1071,131 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       await api(`/rest/v1/publicaciones?token=eq.${encodeURIComponent(f.token)}`, { method: 'DELETE' });
       try { localStorage.removeItem(KEY_PUB + f.token); } catch {}
     }
-    for (const v of vigentes.values()) await publicar(v);
+    for (const v of vigentes.values()) if (!v.traspaso) await publicar(v);   // en traspaso, el enlace pasa al comprador
+  }
+  const faltaTabla = e => e && (e.status === 404 || e.code === 'PGRST205' || e.code === 'PGRST202' || e.code === '42P01');
+  let faltaSql = false;   // el SQL de lecturas / conductores / traspasos todavía no se ejecutó en Supabase
+  async function listarEn(bucket, prefijo) {
+    const r = await almacen('POST', `/list/${bucket}`, JSON.stringify({ prefix: prefijo + '/', limit: 1000 }), { 'Content-Type': 'application/json' });
+    return (await r.json()).map(o => `${prefijo}/${o.name}`);
+  }
+  const borrarEn = (bucket, rutas) => rutas.length ? almacen('DELETE', `/${bucket}`, JSON.stringify({ prefixes: rutas }), { 'Content-Type': 'application/json' }) : null;
+
+  // ---------- enlace del conductor y bandeja de lo que manda ----------
+  const BUCKET_ENT = 'documentos-entrantes';
+  let envios = [], enviosVistos = null;
+  const condEstado = {};
+  const urlSubir = token => new URL('subir.html#' + token, urlApp() || 'https://therenadeus.github.io/documentos-vehiculos/').href;
+  async function syncConductores() {
+    const quiero = new Map();
+    for (const v of vehiculos.values()) if (v.envio && !v.traspaso) quiero.set(v.envio.token, v);
+    let filas;
+    try { filas = await api(`/rest/v1/enlaces_conductor?select=token,patente,nombre,vehiculo_id&user_id=eq.${sesion.user.id}`) || []; }
+    catch (e) { if (faltaTabla(e)) { faltaSql = true; for (const t of quiero.keys()) condEstado[t] = { c: 'warn', t: 'Falta ejecutar el SQL nuevo en Supabase' }; return; } throw e; }
+    for (const f of filas) if (!quiero.has(f.token)) {
+      await borrarEn(BUCKET_ENT, await listarEn(BUCKET_ENT, f.token).catch(() => []));
+      await api(`/rest/v1/enlaces_conductor?token=eq.${encodeURIComponent(f.token)}`, { method: 'DELETE' });
+    }
+    for (const [token, v] of quiero) {
+      const f = filas.find(x => x.token === token);
+      if (!f || f.patente !== v.patente || f.nombre !== nombreVeh(v) || f.vehiculo_id !== v.id)
+        await api('/rest/v1/enlaces_conductor?on_conflict=token', { method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+          body: { token, user_id: sesion.user.id, vehiculo_id: v.id, patente: v.patente, nombre: nombreVeh(v) } });
+      condEstado[token] = { c: 'ok', t: 'Activo' };
+    }
+    const nuevos = await api(`/rest/v1/envios?select=*&user_id=eq.${sesion.user.id}&order=creado.asc`) || [];
+    const ids = new Set(nuevos.map(e => e.id));
+    if (enviosVistos) {
+      const n = nuevos.filter(e => !enviosVistos.has(e.id)).length;
+      if (n) aviso(`${n === 1 ? 'Llegó un documento' : `Llegaron ${n} documentos`} de un conductor. Revísalo en «Por vencer».`);
+    }
+    enviosVistos = ids; envios = nuevos;
+    pintarBandejas(); if (vista === 'vencer') render();
+  }
+  function filaEnvio(e, conPatente) {
+    const v = vehiculos.get(e.vehiculo_id);
+    const li = el('li', 'doc'); const top = el('div', 'dtop');
+    if (conPatente) top.append(el('span', 'plate sm', fmtPat(v ? v.patente : '?')));
+    top.append(el('b', '', e.tipo === 'otro' ? (e.nombre || 'Otro documento') : (TIPO[e.tipo] || TIPO.otro).n), el('span', 'pill', 'por revisar'), el('span', 'sp'));
+    const no = el('button', 'mini danger', 'Rechazar'), si = el('button', 'mini pri', 'Aceptar');
+    let seguro = false;
+    no.onclick = async () => {
+      if (!seguro) { seguro = true; no.textContent = 'Clic otra vez para rechazar'; return; }
+      no.disabled = si.disabled = true;
+      try { await borrarEnvio(e); aviso('Documento rechazado.'); } catch (x) { aviso('No se pudo: ' + (x.message || 'error')); no.disabled = si.disabled = false; }
+    };
+    si.onclick = async () => {
+      no.disabled = si.disabled = true; si.textContent = 'Guardando…';
+      try { await aceptarEnvio(e); } catch (x) { aviso('No se pudo: ' + (x.message || 'error')); no.disabled = si.disabled = false; si.textContent = 'Aceptar'; }
+    };
+    top.append(no, si); li.append(top);
+    const meta = [];
+    if (e.vence) meta.push(`Vence ${fFecha(e.vence)}`); else meta.push('Sin fecha de vencimiento');
+    if (e.emision) meta.push(`emitido ${fFecha(e.emision)}`);
+    if (e.numero) meta.push(`N° ${e.numero}`);
+    if (e.emisor) meta.push(e.emisor);
+    li.append(el('div', 'dmeta', meta.join(' · ')));
+    li.append(el('div', 'dmeta', `Enviado ${hace(e.creado)}${e.quien ? ` por ${e.quien}` : ''}${e.nota ? ` · «${e.nota}»` : ''}`));
+    const fs = el('div', 'files');
+    for (const a of e.archivos || []) {
+      const ch = chipArchivo({ ...a, tam: a.tam || 0 });
+      ch.onclick = async () => {
+        try { const r = await almacen('GET', `/authenticated/${BUCKET_ENT}/${e.token}/${a.id}`); verBlob(a, await r.blob()); }
+        catch (x) { aviso('No se pudo abrir: ' + (x.message || 'error')); }
+      };
+      fs.append(ch);
+    }
+    li.append(fs);
+    return li;
+  }
+  function pintarBandejas() {
+    const mios = envios.filter(e => vehiculos.has(e.vehiculo_id));
+    const g = $('#bandeja'); g.hidden = !mios.length;
+    $('#bandejaTit').textContent = `Enviados por conductores · ${mios.length}`;
+    $('#bandejaLista').replaceChildren(...mios.map(e => filaEnvio(e, true)));
+    const deV = mios.filter(e => e.vehiculo_id === activo);
+    const b = $('#vEnvios'); b.hidden = !deV.length;
+    if (deV.length) { const ul = el('ul', 'docs'); ul.append(...deV.map(e => filaEnvio(e, false))); b.replaceChildren(el('b', '', 'Enviados por el conductor, por revisar'), ul); }
+  }
+  async function borrarEnvio(e) {
+    await borrarEn(BUCKET_ENT, (e.archivos || []).map(a => `${e.token}/${a.id}`)).catch(() => {});
+    await api(`/rest/v1/envios?id=eq.${e.id}`, { method: 'DELETE' });
+    envios = envios.filter(x => x.id !== e.id); pintarBandejas(); if (vista === 'vencer') render();
+  }
+  async function aceptarEnvio(e) {
+    const v = vehiculos.get(e.vehiculo_id); if (!v) throw new Error('ese vehículo ya no está');
+    const archivos = [];
+    for (const a of e.archivos || []) {
+      const blob = await (await almacen('GET', `/authenticated/${BUCKET_ENT}/${e.token}/${a.id}`)).blob();
+      const id = uid(); await idb.put(id, { blob, subido: false });
+      archivos.push({ id, nombre: a.nombre || 'archivo', mime: a.mime || blob.type || 'application/octet-stream', tam: blob.size, ts: new Date().toISOString() });
+    }
+    const nota = [e.nota, e.quien ? `Enviado por ${e.quien}` : 'Enviado por el conductor'].filter(Boolean).join(' · ');
+    v.docs = [...v.docs, normDoc({ id: uid(), tipo: e.tipo, nombre: e.nombre, numero: e.numero, emisor: e.emisor, emision: e.emision || '', vence: e.vence || '', nota, archivos, ts: new Date().toISOString(), mod: 0 })];
+    archivosPendientes += archivos.length;
+    persistir(); render(); refrescarCuadros();
+    await borrarEnvio(e);
+    aviso(`Agregado: ${nombreDoc(v.docs.at(-1))} · ${fmtPat(v.patente)}`);
+  }
+
+  // ---------- traspaso (lado del que vende): ver si el comprador ya lo recibió ----------
+  async function syncTraspasos() {
+    const enCurso = [...vehiculos.values()].filter(v => v.traspaso);
+    if (!enCurso.length) return;
+    let cambio = false;
+    for (const v of enCurso) {
+      let filas;
+      try { filas = await api(`/rest/v1/traspasos?select=codigo,tomado&codigo=eq.${v.traspaso.codigo}`) || []; }
+      catch (e) { if (faltaTabla(e)) { faltaSql = true; return; } throw e; }
+      // el comprador borra el código cuando termina de recibirlo; si ya no está, o figura tomado, el vehículo es suyo
+      if (!filas.length || filas[0].tomado) {
+        vehiculos.delete(v.id); cambio = true;
+        soltarArchivos(v.docs.flatMap(d => d.archivos.map(a => a.id)));
+        if (v.pub) try { localStorage.removeItem(KEY_PUB + v.pub.token); } catch {}
+        aviso(`Traspaso listo: ${fmtPat(v.patente)} ya está en la cuenta del comprador.`);
+      }
+    }
+    if (cambio) { persistir(); render(); refrescarCuadros(); }
   }
 
   const pendienteSubir = () => !!sesion && (firmaTotal(datosActuales()) !== nube.firma || archivosPendientes > 0);
@@ -1017,7 +1288,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   function renderLista(todos) {
     const crudo = $('#buscar').value.trim(); const q = sinTildes(crudo), qp = normPat(crudo);
     const lista = $('#lista'); lista.replaceChildren();
-    const coincide = x => !q || (qp && x.v.patente.includes(qp)) || sinTildes(x.v.nombre).includes(q) || sinTildes(x.v.nota).includes(q);
+    const coincide = x => !q || (qp && x.v.patente.includes(qp)) || sinTildes(x.v.nombre).includes(q) || sinTildes(x.v.nota).includes(q) || sinTildes(x.v.conductor).includes(q);
     visibles = todos.filter(coincide);
     const empieza = x => (qp && x.v.patente.startsWith(qp)) || sinTildes(x.v.nombre).split(/\s+/).some(p => p.startsWith(q));
     visibles.sort((a, b) => (q ? empieza(b) - empieza(a) : 0) || GRAVEDAD[a.r.c] - GRAVEDAD[b.r.c] || a.v.patente.localeCompare(b.v.patente));
@@ -1025,7 +1296,12 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       const b = el('button', `card ${v.docs.length || r.faltan.length ? r.c : ''}${q && i === 0 ? ' first' : ''}`);
       const n = el('span', 'n', nombreVeh(v)); n.title = nombreVeh(v);
       const s = el('span', 's ' + (v.docs.length || r.faltan.length ? r.c : 'nada'), estadoVehTxt(v, r));
-      b.append(el('span', 'plate', fmtPat(v.patente)), n, s);
+      const top = el('span', 'ctop'), pic = el('span', 'pic');
+      pic.innerHTML = DV.dibujo(fichaVeh(v)); pic.setAttribute('aria-hidden', 'true');
+      top.append(el('span', 'plate', fmtPat(v.patente)), pic);
+      b.append(top, n);
+      if (v.conductor) b.append(el('span', 'cond', `Conductor: ${v.conductor}`));
+      b.append(s);
       b.onclick = () => abrirVeh(v.id); lista.append(b);
     });
     if (crudo && !todos.some(x => x.v.patente === qp)) {
@@ -1097,7 +1373,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         go.onclick = () => abrirVeh(x.v.id);
         const act = el('button', 'mini pri', x.g ? 'Renovar' : 'Subir');
         act.onclick = () => { activo = x.v.id; x.g ? abrirDoc(x.v.id, { renovar: x.g.vig }) : abrirDoc(x.v.id, { tipo: x.t }); };
-        li.append(go, act); ul.append(li);
+        const tr = enlaceTramite(x.g ? x.g.vig.tipo : x.t);
+        li.append(go); if (tr) li.append(tr); li.append(act); ul.append(li);
       }
     };
     seccion('Vencidos', venc); seccion('Vencen en los próximos 30 días', pron); seccion('Faltan por subir', falta);
@@ -1169,6 +1446,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (d.vence) p.push(`Vence ${fFecha(d.vence)}`);
     if (d.emision) p.push(`emitido ${fFecha(d.emision)}`);
     if (d.numero) p.push(`N° ${d.numero}`);
+    if (d.emisor) p.push(d.emisor);
     if (d.nota) p.push(d.nota);
     return p.join(' · ') || 'Sin fecha de vencimiento';
   }
@@ -1181,6 +1459,30 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const sub = $('#vSub'); sub.textContent = estadoVehTxt(v, r);
     sub.style.color = r.c === 'venc' || r.c === 'falta' ? 'var(--debt)' : r.c === 'pron' ? 'var(--warn)' : 'var(--ok)';
     $('#vNota').textContent = v.nota ? `Nota: ${v.nota}` : '';
+    // dibujo y datos del vehículo
+    const f = fichaVeh(v);
+    $('#vPic').innerHTML = DV.dibujo(f, { alt: `Dibujo: ${[nombreTipo(f.tipo) || 'vehículo', f.color].filter(Boolean).join(' ')}` });
+    const dl = $('#vFicha'); dl.replaceChildren();
+    const fila = (a, b) => { if (b) dl.append(el('dt', '', a), el('dd', '', b)); };
+    fila('Tipo', nombreTipo(f.tipo)); fila('Marca', f.marca); fila('Modelo', f.modelo); fila('Año', f.anio); fila('Color', f.color);
+    fila('N° motor', f.motor); fila('N° chasis', f.chasis); fila('Conductor', v.conductor);
+    const deDocs = v.ficha && (v.ficha.color || v.ficha.marca);
+    $('#vFigHint').textContent = deDocs ? '' : 'Sube el padrón (o el permiso o el SOAP) en PDF y el dibujo y estos datos se completan solos.';
+    // traspaso en curso
+    const tb = $('#vTras'); tb.hidden = !v.traspaso;
+    if (v.traspaso) {
+      const venc = v.traspaso.expira && Date.parse(v.traspaso.expira) < Date.now();
+      tb.replaceChildren(el('span', '', venc ? 'El código de traspaso venció sin que el comprador lo usara.' : `Traspaso en curso: código ${fmtCodigo(v.traspaso.codigo)}. Cuando el comprador lo reciba, este vehículo sale de tu cuenta.`));
+      const bt = el('button', '', 'Ver'); bt.onclick = () => abrirTras(v.id); tb.append(bt);
+    }
+    // revisar en sitios oficiales (copia la patente para pegarla allá)
+    const ofi = $('#vOfi'); ofi.replaceChildren(el('span', '', 'Revisar en sitios oficiales:'));
+    for (const [n, url, t] of VERIFICAR) {
+      const a = el('a', 'mini', n + ' ↗'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.title = t + ' Se copia la patente para que la pegues.';
+      a.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(v.patente).then(() => aviso(`Patente ${fmtPat(v.patente)} copiada: pégala en el sitio.`), () => {}); };
+      ofi.append(a);
+    }
+    pintarBandejas();
     const ul = $('#vDocs'); ul.replaceChildren();
     const na = v.noAplica || [];
     // los documentos base van siempre arriba, en orden, aunque falten
@@ -1197,7 +1499,9 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         const ed = el('button', 'mini', 'Editar'); ed.onclick = () => abrirDoc(v.id, { editar: g.vig });
         const ren = el('button', 'mini pri', 'Renovar'); ren.title = 'Subir la versión nueva. La actual queda guardada como anterior.';
         ren.onclick = () => abrirDoc(v.id, { renovar: g.vig });
-        top.append(el('b', '', nombreDoc(g.vig)), el('span', 'pill ' + g.e.c, g.e.t), el('span', 'sp'), ed);
+        top.append(el('b', '', nombreDoc(g.vig)), el('span', 'pill ' + g.e.c, g.e.t), el('span', 'sp'));
+        const tr = g.e.c !== 'ok' && enlaceTramite(g.vig.tipo); if (tr) top.append(tr);
+        top.append(ed);
         if (g.vig.vence) top.append(ren);
         li.append(top, el('div', 'dmeta', metaDoc(g.vig)));
         if (g.vig.archivos.length) { const fs = el('div', 'files'); g.vig.archivos.forEach(a => fs.append(chipArchivo(a))); li.append(fs); }
@@ -1225,19 +1529,58 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         const noap = el('button', 'mini', 'No aplica'); noap.title = 'Para vehículos que no lo necesitan (por ejemplo, revisión técnica de un auto nuevo).';
         noap.onclick = () => { v.noAplica = [...na, f.t]; persistir(); render(); abrirVeh(v.id); };
         const sub2 = el('button', 'mini pri', 'Subir'); sub2.onclick = () => abrirDoc(v.id, { tipo: f.t });
-        top.append(el('b', '', TIPO[f.t].n), el('span', 'pill falta', 'falta'), el('span', 'sp'), noap, sub2);
+        top.append(el('b', '', TIPO[f.t].n), el('span', 'pill falta', 'falta'), el('span', 'sp'));
+        const tr = enlaceTramite(f.t); if (tr) top.append(tr);
+        top.append(noap, sub2);
         li.append(top); ul.append(li);
       }
     }
     $('#veh').hidden = false;
   }
-  $('#vOtro').onclick = () => abrirDoc(activo, { tipo: 'seguro' });
+  $('#vOtro').onclick = () => abrirDoc(activo, { tipo: 'seguro', libre: true });
   $('#vEditar').onclick = () => abrirVehForm(activo);
   $('#vPub').onclick = () => abrirPub(activo);
 
   // ---------- cuadro enlace público ----------
   let pubVid = null, confirmarQuitarPub = false, confirmarCambiarPub = false;
-  function abrirPub(id) { pubVid = id; confirmarQuitarPub = confirmarCambiarPub = false; pintarPub(); $('#pub').hidden = false; }
+  function abrirPub(id) {
+    pubVid = id; confirmarQuitarPub = confirmarCambiarPub = false;
+    const v = vehiculos.get(id), c = v && v.pub && v.pub.contacto;
+    $('#pubCNom').value = c ? c.nombre : ''; $('#pubCTel').value = c ? c.tel : '';
+    pintarPub(); $('#pub').hidden = false; cargarLecturas();
+  }
+  function guardarContacto() {
+    const v = vehiculos.get(pubVid); if (!v || !v.pub) return;
+    const nombre = $('#pubCNom').value.trim(), tel = $('#pubCTel').value.trim();
+    v.pub = { ...v.pub, contacto: nombre || tel ? { nombre, tel } : null }; persistir();
+  }
+  $('#pubCNom').addEventListener('change', guardarContacto);
+  $('#pubCTel').addEventListener('change', guardarContacto);
+  // historial: cada vez que alguien abrió el enlace (la tarjeta). Solo la hora; no se guarda quién.
+  async function cargarLecturas() {
+    const v = vehiculos.get(pubVid), box = $('#pubLectF');
+    box.hidden = true;
+    if (!v || !v.pub || !sesion || sesion.vencida) return;
+    const token = v.pub.token;
+    let filas;
+    try { await asegurarToken(); filas = await api(`/rest/v1/lecturas?select=momento&token=eq.${encodeURIComponent(token)}&order=momento.desc&limit=200`) || []; }
+    catch (e) {
+      if (!faltaTabla(e)) return;
+      box.hidden = false; $('#pubLectRes').textContent = 'Para ver cuándo se lee la tarjeta, falta ejecutar en Supabase el SQL nuevo (lecturas, conductores y traspasos).'; $('#pubLect').replaceChildren(); return;
+    }
+    if (pubVid !== v.id || !v.pub || v.pub.token !== token) return;
+    box.hidden = false;
+    const mes = filas.filter(f => Date.now() - Date.parse(f.momento) < 30 * 864e5).length;
+    $('#pubLectRes').textContent = filas.length
+      ? `${cuantos(mes, 'lectura', 'lecturas')} en los últimos 30 días. Incluye cuando tú mismo lo abres. Se guarda solo la hora, no quién la leyó.`
+      : 'Todavía nadie ha abierto el enlace. Aquí verás cada vez que alguien lea la tarjeta.';
+    $('#pubLect').replaceChildren(...filas.slice(0, 30).map(f => {
+      const d = new Date(f.momento), li = el('li');
+      li.append(el('span', '', d.toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short', year: d.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })),
+        el('span', 'num', d.toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })));
+      return li;
+    }));
+  }
   function pintarPub() {
     if ($('#pub').hidden && pubVid === null) return;
     const v = vehiculos.get(pubVid); if (!v) { $('#pub').hidden = true; return; }
@@ -1247,6 +1590,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     $('#pubNuevo').hidden = sinCuenta || !!v.pub;
     $('#pubActivo').hidden = sinCuenta || !v.pub;
     $('#pubMas').hidden = sinCuenta || !v.pub;
+    $('#pubCNom').closest('fieldset').hidden = sinCuenta || !v.pub;
     // qué documentos se muestran
     const lista = $('#pubDocs'); lista.replaceChildren();
     const ocultos = v.pub ? v.pub.ocultos : pubOcultosNuevo;
@@ -1278,6 +1622,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     v.pub = { token: nuevoToken(), ocultos: [...pubOcultosNuevo] };
     pubEstado[v.pub.token] = { c: 'wait', t: 'Publicando…' };
     persistir(); pintarPub(); programarSync(100);
+    setTimeout(cargarLecturas, 4000);
   };
   $('#pubIrCuenta').onclick = () => { cerrar(); mostrar('respaldo'); };
   $('#pubCopiar').onclick = async () => {
@@ -1306,8 +1651,187 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     aviso('Enlace nuevo creado. Graba la tarjeta otra vez.');
   };
 
+  // ---------- cuadro enlace para el conductor ----------
+  let condVid = null, confirmarQuitarCond = false;
+  function abrirCond(id) { condVid = id; confirmarQuitarCond = false; pintarCond(); $('#cond').hidden = false; }
+  function pintarCond() {
+    const v = vehiculos.get(condVid); if (!v) { $('#cond').hidden = true; return; }
+    $('#condPat').textContent = fmtPat(v.patente);
+    const sinCuenta = !NUBE || !sesion || sesion.vencida;
+    $('#condSinCuenta').hidden = !sinCuenta;
+    $('#condNuevo').hidden = sinCuenta || !!v.envio;
+    $('#condActivo').hidden = sinCuenta || !v.envio;
+    if (!v.envio) return;
+    $('#condUrl').value = urlSubir(v.envio.token);
+    const e = condEstado[v.envio.token] || { c: 'wait', t: 'Activando…' };
+    $('#condEstado').replaceChildren(el('i', 'dot ' + e.c), el('span', '', e.t));
+    $('#condQuitar').textContent = confirmarQuitarCond ? 'Clic otra vez: el enlace deja de funcionar' : 'Desactivar';
+  }
+  $('#vCond').onclick = () => abrirCond(activo);
+  $('#condIrCuenta').onclick = () => { cerrar(); mostrar('respaldo'); };
+  $('#condCrear').onclick = () => {
+    const v = vehiculos.get(condVid); if (!v) return;
+    v.envio = { token: nuevoToken() }; condEstado[v.envio.token] = { c: 'wait', t: 'Activando…' };
+    persistir(); pintarCond(); programarSync(100);
+  };
+  $('#condCopiar').onclick = async () => {
+    try { await navigator.clipboard.writeText($('#condUrl').value); aviso('Enlace copiado.'); }
+    catch { $('#condUrl').select(); aviso('Selecciona el enlace y cópialo con Ctrl+C.'); }
+  };
+  $('#condWsp').onclick = () => {
+    const v = vehiculos.get(condVid); if (!v) return;
+    window.open('https://wa.me/?text=' + encodeURIComponent(`Para mandarme los documentos del vehículo ${fmtPat(v.patente)} (fotos o PDF), usa este enlace: ${$('#condUrl').value}`), '_blank', 'noopener');
+  };
+  $('#condQuitar').onclick = () => {
+    const v = vehiculos.get(condVid); if (!v || !v.envio) return;
+    if (!confirmarQuitarCond) { confirmarQuitarCond = true; return pintarCond(); }
+    v.envio = null; confirmarQuitarCond = false; persistir(); pintarCond(); programarSync(100);
+    aviso('Enlace del conductor desactivado.');
+  };
+
+  // ---------- traspaso a otro dueño ----------
+  const ALFA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const nuevoCodigo = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => ALFA[b % 32]).join('');
+  const fmtCodigo = c => c.replace(/(.{4})(?=.)/g, '$1 ');
+  let trasVid = null, confirmarCancelarTras = false;
+  function abrirTras(id) { trasVid = id; confirmarCancelarTras = false; $('#trasErr').textContent = ''; pintarTras(); $('#tras').hidden = false; }
+  function pintarTras() {
+    const v = vehiculos.get(trasVid); if (!v) { $('#tras').hidden = true; return; }
+    $('#trasPat').textContent = fmtPat(v.patente);
+    $('#trasInicio').hidden = !!v.traspaso; $('#trasActivo').hidden = !v.traspaso;
+    if (!v.traspaso) { $('#trasCrear').disabled = false; $('#trasCrear').textContent = sesion && !sesion.vencida ? 'Generar código' : 'Entrar a mi cuenta primero'; return; }
+    $('#trasCodigo').textContent = fmtCodigo(v.traspaso.codigo);
+    const venc = v.traspaso.expira && Date.parse(v.traspaso.expira) < Date.now();
+    $('#trasNota').textContent = venc ? 'Este código ya venció. Cancélalo y genera otro.' : `Sirve hasta el ${new Date(v.traspaso.expira).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })}. Mientras tanto el vehículo sigue en tu cuenta; cuando el comprador lo reciba, sale solo.`;
+    $('#trasCancelar').textContent = confirmarCancelarTras ? 'Clic otra vez para cancelar' : 'Cancelar traspaso';
+  }
+  $('#trasCrear').onclick = async () => {
+    const v = vehiculos.get(trasVid); if (!v) return;
+    if (!sesion || sesion.vencida) { cerrar(); return mostrar('respaldo'); }
+    const b = $('#trasCrear'), err = $('#trasErr'); b.disabled = true; err.textContent = '';
+    const codigo = nuevoCodigo();
+    const vehiculo = { patente: v.patente, nombre: v.nombre, ficha: v.ficha, noAplica: v.noAplica,
+      pub: v.pub ? { token: v.pub.token, ocultos: v.pub.ocultos } : null,
+      docs: v.docs.map(({ mod, ...d }) => d) };
+    const archivos = v.docs.flatMap(d => d.archivos);
+    try {
+      await asegurarToken();
+      await api('/rest/v1/traspasos', { method: 'POST', prefer: 'return=minimal',
+        body: { codigo, user_id: sesion.user.id, vehiculo_id: v.id, patente: v.patente, datos: { vehiculo }, token_pub: v.pub ? v.pub.token : null } });
+      let i = 0;
+      for (const a of archivos) {
+        b.textContent = `Preparando archivos: ${++i} de ${archivos.length}…`;
+        await almacen('POST', `/traspasos/${codigo}/${a.id}`, await obtenerBlob(a), { 'Content-Type': a.mime || 'application/octet-stream' });
+      }
+      v.traspaso = { codigo, expira: new Date(Date.now() + 30 * 864e5).toISOString() };
+      persistir(); pintarTras(); refrescarCuadros();
+    } catch (e) {
+      err.textContent = faltaTabla(e) ? 'Falta ejecutar en Supabase el SQL nuevo (lecturas, conductores y traspasos).' : `No se pudo preparar el traspaso: ${e instanceof TypeError ? 'sin conexión' : e.message}.`;
+      try { await borrarEn('traspasos', await listarEn('traspasos', codigo)); await api(`/rest/v1/traspasos?codigo=eq.${codigo}`, { method: 'DELETE' }); } catch {}
+      b.disabled = false; b.textContent = 'Generar código';
+    }
+  };
+  $('#trasCopiar').onclick = async () => {
+    const v = vehiculos.get(trasVid); if (!v || !v.traspaso) return;
+    try { await navigator.clipboard.writeText(v.traspaso.codigo); aviso('Código copiado.'); } catch { aviso('Anota el código: ' + fmtCodigo(v.traspaso.codigo)); }
+  };
+  $('#trasCancelar').onclick = async () => {
+    const v = vehiculos.get(trasVid); if (!v || !v.traspaso) return;
+    if (!confirmarCancelarTras) { confirmarCancelarTras = true; return pintarTras(); }
+    const { codigo } = v.traspaso; $('#trasErr').textContent = '';
+    try {
+      const filas = await api(`/rest/v1/traspasos?select=tomado&codigo=eq.${codigo}`) || [];
+      if (filas[0] && filas[0].tomado) { $('#trasErr').textContent = 'El comprador ya lo recibió: no se puede cancelar.'; return; }
+      await borrarEn('traspasos', await listarEn('traspasos', codigo));
+      await api(`/rest/v1/traspasos?codigo=eq.${codigo}`, { method: 'DELETE' });
+    } catch (e) { if (!faltaTabla(e)) { $('#trasErr').textContent = `No se pudo cancelar: ${e.message || 'sin conexión'}.`; return; } }
+    v.traspaso = null; confirmarCancelarTras = false; persistir(); pintarTras(); refrescarCuadros(); aviso('Traspaso cancelado.');
+  };
+  $('#vfTras').onclick = () => { const id = vfId; $('#vehForm').hidden = true; abrirTras(id); };
+
+  // ---------- traspaso (lado del que compra) ----------
+  $('#recibir').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const msg = $('#recMsg'), b = $('#recBtn');
+    const codigo = $('#recCodigo').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!NUBE || !sesion || sesion.vencida) { msg.textContent = 'Primero entra a tu cuenta (más arriba): el vehículo llega a tu cuenta.'; return; }
+    if (codigo.length !== 12) { msg.textContent = 'El código tiene 12 letras y números.'; return $('#recCodigo').focus(); }
+    b.disabled = true; msg.textContent = 'Buscando el código…';
+    try {
+      await asegurarToken();
+      const d = await api('/rest/v1/rpc/tomar_traspaso', { method: 'POST', body: { c: codigo } });
+      if (!d || !d.vehiculo) { msg.textContent = 'Ese código no existe, ya venció o lo usó otra cuenta.'; return; }
+      const vv = d.vehiculo, mapa = new Map();
+      const todos = (vv.docs || []).flatMap(x => x.archivos || []);
+      let i = 0;
+      for (const a of todos) {
+        msg.textContent = `Recibiendo archivos: ${++i} de ${todos.length}…`;
+        const blob = await (await almacen('GET', `/authenticated/traspasos/${codigo}/${a.id}`)).blob();
+        const id = uid(); await idb.put(id, { blob, subido: false }); mapa.set(a.id, id);
+      }
+      const docs = (vv.docs || []).map(x => normDoc({ ...x, id: uid(), mod: 0, archivos: (x.archivos || []).filter(a => mapa.has(a.id)).map(a => ({ ...a, id: mapa.get(a.id) })) })).filter(Boolean);
+      const pat = normPat(vv.patente || '');
+      const pub = normPub(vv.pub);
+      let v = [...vehiculos.values()].find(x => x.patente === pat);
+      if (v) {
+        v.docs = [...v.docs, ...docs];
+        v.ficha = { ...normFicha(vv.ficha), ...v.ficha };
+        if (!v.pub && pub) v.pub = pub;
+      } else {
+        v = { id: uid(), patente: pat || 'SINPAT', nombre: txt(vv.nombre, 120), nota: '', conductor: '', ficha: normFicha(vv.ficha),
+          noAplica: (vv.noAplica || []).filter(t => BASE.includes(t)), mod: 0, pub, envio: null, traspaso: null, docs };
+        vehiculos.set(v.id, v);
+      }
+      archivosPendientes += mapa.size;
+      persistir(); render();
+      // listo: se borra el código y sus archivos (así el que vende sabe que ya lo recibiste)
+      try { await borrarEn('traspasos', [...mapa.keys()].map(id => `${codigo}/${id}`)); await api(`/rest/v1/traspasos?codigo=eq.${codigo}`, { method: 'DELETE' }); } catch {}
+      $('#recCodigo').value = '';
+      msg.textContent = `Listo: ${fmtPat(v.patente)} quedó en tu cuenta con ${cuantos(docs.length, 'documento', 'documentos')}.${pub ? ' Su tarjeta NFC sigue funcionando.' : ''}`;
+      programarSync(300);
+    } catch (e) {
+      msg.textContent = faltaTabla(e) ? 'Falta ejecutar en Supabase el SQL nuevo (lecturas, conductores y traspasos).'
+        : /es tuyo/.test(e.message || '') ? 'Ese código lo generaste tú: tiene que escribirlo el comprador en su cuenta.'
+        : `No se pudo recibir: ${e instanceof TypeError ? 'sin conexión' : e.message}. Puedes intentar de nuevo con el mismo código.`;
+    } finally { b.disabled = false; }
+  });
+
+  // ---------- informe para imprimir (o guardar como PDF) ----------
+  function imprimirInforme() {
+    const box = $('#informe'); box.replaceChildren();
+    const vs = [...vehiculos.values()].sort((a, b) => a.patente.localeCompare(b.patente));
+    const p = pendientes();
+    box.append(el('h1', '', 'Documentos de los vehículos'),
+      el('p', '', `Al ${new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })} · ${cuantos(vs.length, 'vehículo', 'vehículos')}`));
+    const res = el('div', 'res');
+    res.append(el('span', 'venc', `Vencidos: ${p.filter(x => x.c === 'venc').length}`), el('span', 'pron', `Vencen en 30 días: ${p.filter(x => x.c === 'pron').length}`),
+      el('span', 'falta', `Faltan: ${p.filter(x => x.c === 'falta').length}`), el('span', '', `Vehículos al día: ${vs.filter(v => resumen(v).c === 'ok').length}`));
+    box.append(res);
+    const t = el('table'), th = el('tr');
+    for (const h of ['Patente', 'Vehículo', 'Conductor', ...BASE.map(b => TIPO[b].n), 'Otros', 'Estado']) th.append(el('th', '', h));
+    const thead = el('thead'); thead.append(th); t.append(thead);
+    const tb = el('tbody');
+    for (const v of vs) {
+      const r = resumen(v), tr = el('tr');
+      tr.append(el('td', '', fmtPat(v.patente)), el('td', '', nombreVeh(v)), el('td', '', v.conductor || ''));
+      for (const b of BASE) {
+        const g = r.lista.find(x => x.k === b);
+        if (g) tr.append(el('td', g.e.c, g.vig.vence ? `${fCsv(g.vig.vence)} · ${g.e.c === 'ok' ? 'vigente' : g.e.t}` : 'No vence'));
+        else tr.append(el('td', (v.noAplica || []).includes(b) ? '' : 'falta', (v.noAplica || []).includes(b) ? 'No aplica' : 'Falta'));
+      }
+      tr.append(el('td', '', r.lista.filter(g => !BASE.includes(g.k)).map(g => `${nombreDoc(g.vig)}: ${g.vig.vence ? fCsv(g.vig.vence) + (g.e.c === 'ok' ? '' : ` (${g.e.t})`) : 'no vence'}`).join('; ')));
+      tr.append(el('td', r.c, estadoVehTxt(v, r)));
+      tb.append(tr);
+    }
+    t.append(tb); box.append(t);
+    window.print();
+  }
+  $('#bInforme').onclick = imprimirInforme;
+
   // ---------- cuadro datos del vehículo ----------
   let vfId = null, confirmarBorrarVeh = false;
+  { const o = el('option', '', 'Según los documentos'); o.value = ''; $('#vfTipo').append(o);
+    for (const [id, n] of DV.TIPOS) { const x = el('option', '', n); x.value = id; $('#vfTipo').append(x); } }
   function abrirVehForm(id, pref) {
     vfId = id; confirmarBorrarVeh = false;
     const v = id && vehiculos.get(id);
@@ -1315,8 +1839,14 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     $('#vfPat').value = v ? v.patente : pref && /\d/.test(pref) ? normPat(pref) : '';
     $('#vfNom').value = v ? v.nombre : pref && !/\d/.test(pref) ? pref : '';
     $('#vfNota').value = v ? v.nota : '';
+    $('#vfCond').value = v ? v.conductor || '' : '';
+    $('#vfTipo').value = v && v.ficha.tipo || '';
+    $('#vfColor').value = v && v.ficha.color || '';
+    const auto = DV.fichaDeTexto(v ? v.nombre : '');
+    $('#vfTipo').options[0].textContent = auto.tipo ? `Según los documentos (${nombreTipo(auto.tipo).toLowerCase()})` : 'Según los documentos';
     $('#vfErr').textContent = '';
     $('#vfBorrar').hidden = !v; $('#vfBorrar').textContent = 'Borrar vehículo';
+    $('#vfTras').hidden = !v || !!v.traspaso;
     $('#vehForm').hidden = false;
     ($('#vfPat').value ? $('#vfNom') : $('#vfPat')).focus();
   }
@@ -1326,9 +1856,10 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (pat.length < 4 || pat.length > 8) { $('#vfErr').textContent = 'Escribe la patente (por ejemplo BBCL12).'; return $('#vfPat').focus(); }
     const otro = [...vehiculos.values()].find(x => x.patente === pat && x.id !== vfId);
     if (otro) { $('#vfErr').textContent = `Ya hay un vehículo con la patente ${fmtPat(pat)}.`; return $('#vfPat').focus(); }
-    const nombre = $('#vfNom').value.trim(), nota = $('#vfNota').value.trim();
-    if (vfId) { const v = vehiculos.get(vfId); Object.assign(v, { patente: pat, nombre, nota }); }
-    else { vfId = uid(); vehiculos.set(vfId, { id: vfId, patente: pat, nombre, nota, noAplica: [], mod: 0, docs: [] }); }
+    const nombre = $('#vfNom').value.trim(), nota = $('#vfNota').value.trim(), conductor = $('#vfCond').value.trim();
+    const conFicha = f => { const o = { ...f, tipo: $('#vfTipo').value, color: $('#vfColor').value.trim().toLowerCase() }; for (const k of ['tipo', 'color']) if (!o[k]) delete o[k]; return o; };
+    if (vfId) { const v = vehiculos.get(vfId); Object.assign(v, { patente: pat, nombre, nota, conductor, ficha: conFicha(v.ficha) }); }
+    else { vfId = uid(); vehiculos.set(vfId, { id: vfId, patente: pat, nombre, nota, conductor, ficha: conFicha({}), noAplica: [], mod: 0, pub: null, envio: null, traspaso: null, docs: [] }); }
     persistir();
     $('#vehForm').hidden = true; $('#buscar').value = ''; render(); abrirVeh(vfId);
   });
@@ -1378,12 +1909,15 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const v = vehiculos.get(vid); if (!v) return;
     activo = vid; confirmarBorrarDoc = false;
     const d = o.editar, r = o.renovar;
-    ed = { vid, did: d ? d.id : null, archivos: d ? d.archivos.map(a => ({ ...a })) : [], quitados: [], sugerido: false };
+    ed = { vid, did: d ? d.id : null, archivos: d ? d.archivos.map(a => ({ ...a })) : [], quitados: [], sugerido: false,
+      libre: !!o.libre, emiAuto: !!r, ficha: null };
     const base = d || r;
     tipoSel.value = base ? base.tipo : o.tipo || 'seguro';
     tipoSel.disabled = !!r;
     $('#dNombre').value = base ? base.nombre : '';
     $('#dNumero').value = d ? d.numero : '';
+    $('#dEmisor').value = base ? base.emisor || '' : '';
+    $('#dLeido').hidden = true;
     $('#dEmision').value = d ? d.emision : r ? ymd(new Date()) : '';
     $('#dVence').value = d ? d.vence : '';
     $('#dNoVence').checked = !!d && !d.vence; $('#dVence').disabled = $('#dNoVence').checked;
@@ -1400,6 +1934,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   $('#dNombre').addEventListener('input', pintarTipo);
   $('#dEmision').addEventListener('change', () => { if (ed && ed.sugerido) sugerirVence(); });
   $('#dVence').addEventListener('input', () => { if (ed) { ed.sugerido = false; $('#dSug').textContent = ''; } });
+  $('#dEmision').addEventListener('input', () => { if (ed) ed.emiAuto = false; });
   $('#dNoVence').addEventListener('change', () => { $('#dVence').disabled = $('#dNoVence').checked; if ($('#dNoVence').checked) $('#dVence').value = ''; });
   function pintarArchivos() {
     const ul = $('#dFiles'); ul.replaceChildren();
@@ -1429,9 +1964,44 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         try { const r = await achicar(f); if (r && r.size < f.size) { blob = r; mime = 'image/jpeg'; nombre = nombre.replace(/\.[^.]+$/, '') + '.jpg'; } } catch {}
       }
       if (blob.size > MAX_MB * 1e6) { $('#dErr').textContent = `«${f.name}» pesa más de ${MAX_MB} MB.`; continue; }
-      ed.archivos.push({ id: uid(), nombre, mime, tam: blob.size, ts: new Date().toISOString(), blob });
+      const a = { id: uid(), nombre, mime, tam: blob.size, ts: new Date().toISOString(), blob };
+      ed.archivos.push(a);
+      if (esPdf) leerDoc(a);
     }
     pintarArchivos();
+  }
+  // Lee el texto del PDF (en este equipo) y llena lo que esté vacío: fechas, número, quién lo emite y los datos del vehículo.
+  async function leerDoc(a) {
+    const yo = ed, caja = $('#dLeido');
+    caja.hidden = false; caja.className = 'leido'; caja.textContent = 'Leyendo el PDF…';
+    let r;
+    try { r = DV.analizar(await DV.textoPdf(a.blob)); } catch { r = null; }
+    if (ed !== yo) return;
+    if (!r || (!r.tipo && !r.vence && !r.emision && !r.numero && !r.patente)) {
+      caja.textContent = 'Este PDF no trae texto que se pueda leer (puede ser un escaneo). Completa las fechas a mano.'; return;
+    }
+    const v = vehiculos.get(ed.vid), malo = [], leido = [];
+    if (r.tipo && r.tipo !== tipoSel.value) {
+      if (ed.libre && !ed.did) { tipoSel.value = r.tipo; tipoSel.dispatchEvent(new Event('change')); leido.push(`es ${TIPO[r.tipo].n}`); }
+      else malo.push(`Este PDF parece ser ${TIPO[r.tipo].n}, no ${TIPO[tipoSel.value].n}.`);
+    }
+    if (r.patente && v && r.patente !== v.patente) malo.push(`El PDF es de la patente ${fmtPat(r.patente)} y este vehículo es ${fmtPat(v.patente)}.`);
+    const mismo = !r.tipo || r.tipo === tipoSel.value;
+    if (mismo && r.vence && (!$('#dVence').value || ed.sugerido)) {
+      $('#dNoVence').checked = false; $('#dVence').disabled = false; $('#dVence').value = r.vence; ed.sugerido = false; $('#dSug').textContent = '';
+      leido.push(`vence ${fFecha(r.vence)}`);
+    }
+    if (mismo && r.emision && (!$('#dEmision').value || ed.emiAuto)) { $('#dEmision').value = r.emision; ed.emiAuto = false; leido.push(`emitido ${fFecha(r.emision)}`); }
+    if (mismo && r.numero && !$('#dNumero').value.trim()) { $('#dNumero').value = r.numero; leido.push(`N° ${r.numero}`); }
+    if (mismo && r.emisor && !$('#dEmisor').value.trim()) { $('#dEmisor').value = r.emisor; leido.push(r.emisor); }
+    // datos del vehículo: solo lo que todavía no tiene (no se pisa lo que ya está)
+    if (v && !malo.some(m => m.includes('patente'))) {
+      const nueva = {};
+      for (const [k, x] of Object.entries(r.ficha || {})) if (x && !(v.ficha || {})[k]) nueva[k] = x;
+      if (Object.keys(nueva).length) { ed.ficha = { ...(ed.ficha || {}), ...nueva }; leido.push(`datos del vehículo (${descFicha({ ...fichaVeh(v), ...nueva }) || nombreTipo(nueva.tipo)})`); }
+    }
+    caja.className = malo.length ? 'leido mal' : 'leido';
+    caja.textContent = (malo.length ? 'Ojo: ' + malo.join(' ') + ' ' : '') + (leido.length ? `Leído del PDF: ${leido.join(' · ')}. Revisa que esté bien.` : malo.length ? '' : 'Se leyó el PDF, pero no se encontraron fechas.');
   }
   $('#dFile').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; if (ed) await agregarArchivos(fs); });
   const drop = $('#dDrop');
@@ -1460,7 +2030,15 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     try { for (const a of nuevos) await idb.put(a.id, { blob: a.blob, subido: false }); }
     catch { $('#dGuardar').disabled = false; $('#dGuardar').textContent = 'Guardar'; $('#dErr').textContent = 'No se pudo guardar el archivo en este equipo (¿falta espacio?).'; return; }
     const archivos = ed.archivos.map(({ blob, ...a }) => a);
-    const campos = { tipo, nombre: tipo === 'otro' ? nombre : '', numero: $('#dNumero').value.trim(), emision, vence, nota: $('#dNota').value.trim(), archivos };
+    const campos = { tipo, nombre: tipo === 'otro' ? nombre : '', numero: $('#dNumero').value.trim(), emisor: $('#dEmisor').value.trim(), emision, vence, nota: $('#dNota').value.trim(), archivos };
+    // el dibujo y los datos del vehículo se completan solos con lo leído del PDF
+    let completo = false;
+    if (ed.ficha) {
+      const f = { ...v.ficha };
+      for (const [k, x] of Object.entries(ed.ficha)) if (!f[k]) { f[k] = x; completo = true; }
+      v.ficha = normFicha(f);
+      if (!v.nombre) { const dsc = [f.marca, f.modelo, f.anio, f.color].filter(Boolean).join(' '); if (dsc) v.nombre = txt(dsc, 120); }
+    }
     let antes = null;
     if (ed.did) { const d = v.docs.find(x => x.id === ed.did); if (d) { antes = { ...d }; Object.assign(d, campos); } }
     else v.docs = [...v.docs, { id: uid(), ...campos, ts: new Date().toISOString(), mod: 0 }];
@@ -1470,10 +2048,10 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const etiqueta = `${tipo === 'otro' ? nombre : TIPO[tipo].n} · ${fmtPat(v.patente)}`;
     const vid = v.id; ed = null; $('#doc').hidden = true; abrirVeh(vid);
     if (antes) aviso(`Guardado: ${etiqueta}`, () => { const vv = vehiculos.get(vid); const d = vv && vv.docs.find(x => x.id === antes.id); if (d) { Object.assign(d, antes); persistir(); render(); refrescarCuadros(); } });
-    else aviso(`Guardado: ${etiqueta}${nuevos.length ? ` con ${cuantos(nuevos.length, 'archivo', 'archivos')}` : ''}`);
+    else aviso(`Guardado: ${etiqueta}${nuevos.length ? ` con ${cuantos(nuevos.length, 'archivo', 'archivos')}` : ''}${completo ? '. El dibujo del vehículo se armó con los datos del PDF.' : ''}`);
   }
   $('#dGuardar').onclick = guardarDoc;
-  ['#dNumero', '#dNota', '#dNombre', '#dEmision', '#dVence'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); guardarDoc(); } }));
+  ['#dNumero', '#dEmisor', '#dNota', '#dNombre', '#dEmision', '#dVence'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); guardarDoc(); } }));
   $('#dBorrar').onclick = () => {
     if (!ed || !ed.did) return;
     if (!confirmarBorrarDoc) { confirmarBorrarDoc = true; $('#dBorrar').textContent = 'Clic otra vez para borrar'; return; }
@@ -1514,13 +2092,15 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   function cerrarVisor() { $('#ver').hidden = true; limpiarVisor(); verA = null; }
 
   // ---------- cuadros: cerrar ----------
-  const CUADROS = ['#ver', '#doc', '#vehForm', '#pub', '#veh'];   // el de arriba primero
+  const CUADROS = ['#ver', '#doc', '#vehForm', '#tras', '#cond', '#pub', '#veh'];   // el de arriba primero
   function hayCuadroAbierto() { return CUADROS.some(id => !$(id).hidden); }
   function cerrar() { cerrarVisor(); ed = null; for (const id of CUADROS) $(id).hidden = true; if (vista === 'vehiculos') $('#buscar').focus(); }
   function cerrarArriba() {
     if (!$('#ver').hidden) return cerrarVisor();
     if (!$('#doc').hidden) return cerrarDoc();
     if (!$('#vehForm').hidden) { $('#vehForm').hidden = true; return; }
+    if (!$('#tras').hidden) { $('#tras').hidden = true; trasVid = null; return; }
+    if (!$('#cond').hidden) { $('#cond').hidden = true; condVid = null; return; }
     if (!$('#pub').hidden) { $('#pub').hidden = true; pubVid = null; return; }
     cerrar();
   }
@@ -1528,6 +2108,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (!$('#doc').hidden) return;   // no pisar lo que se está escribiendo
     if (!$('#veh').hidden) { if (vehiculos.has(activo)) abrirVeh(activo); else cerrar(); }
     if (!$('#pub').hidden) pintarPub();
+    if (!$('#cond').hidden) pintarCond();
+    if (!$('#tras').hidden) pintarTras();
   }
   document.querySelectorAll('[data-close]').forEach(x => x.onclick = cerrarArriba);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && hayCuadroAbierto()) { e.preventDefault(); cerrarArriba(); } });
@@ -1559,15 +2141,15 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     aviso(faltan ? `Respaldo guardado en Descargas, pero ${cuantos(faltan, 'archivo no se pudo incluir', 'archivos no se pudieron incluir')} (están en otro equipo).` : 'Respaldo guardado en Descargas.');
   }
   function csv(filas) { return '﻿' + filas.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n'); }
-  const CAB = ['Patente', 'Vehículo', 'Documento', 'N°', 'Emisión', 'Vence', 'Estado', 'Archivos'];
+  const CAB = ['Patente', 'Vehículo', 'Conductor', 'Documento', 'N°', 'Emitido por', 'Emisión', 'Vence', 'Estado', 'Archivos'];
   const fCsv = s => s ? desdeYmd(s).toLocaleDateString('es-CL') : '';
-  function filaCsv(v, d, est) { return [fmtPat(v.patente), nombreVeh(v), nombreDoc(d), d.numero, fCsv(d.emision), d.vence ? fCsv(d.vence) : 'No vence', est, d.archivos.map(a => a.nombre).join(', ')]; }
+  function filaCsv(v, d, est) { return [fmtPat(v.patente), nombreVeh(v), v.conductor || '', nombreDoc(d), d.numero, d.emisor || '', fCsv(d.emision), d.vence ? fCsv(d.vence) : 'No vence', est, d.archivos.map(a => a.nombre).join(', ')]; }
   function exportarTodo() {
     const filas = [];
     for (const v of [...vehiculos.values()].sort((a, b) => a.patente.localeCompare(b.patente))) {
       const r = resumen(v);
       for (const g of r.lista) filas.push(filaCsv(v, g.vig, g.e.c === 'ok' ? (g.vig.vence ? 'Vigente' : 'No vence') : g.e.t));
-      for (const t of r.faltan) filas.push([fmtPat(v.patente), nombreVeh(v), TIPO[t].n, '', '', '', 'Falta subir', '']);
+      for (const t of r.faltan) filas.push([fmtPat(v.patente), nombreVeh(v), v.conductor || '', TIPO[t].n, '', '', '', '', 'Falta subir', '']);
     }
     descargar(`vehiculos-documentos-${fechaArchivo()}.csv`, csv([CAB, ...filas]), 'text/csv');
     aviso('Planilla guardada en Descargas.');
