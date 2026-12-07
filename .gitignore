@@ -1,0 +1,5 @@
+# respaldos y exportaciones: tienen datos de vehículos, no van al repositorio
+*.csv
+vehiculos-respaldo-*.json
+.DS_Store
+Thumbs.db
