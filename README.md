@@ -17,7 +17,7 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 
 Usa el **mismo proyecto de Supabase** que la libreta de fiado: las cuentas son las mismas, pero los datos van en otra tabla y los archivos en otra carpeta.
 
-1. En **SQL Editor**, pegar y ejecutar [`supabase/esquema.sql`](supabase/esquema.sql). Crea la tabla `flotas` y el bucket privado `documentos-vehiculos`, con reglas para que cada cuenta solo vea lo suyo.
+1. El esquema está en [`supabase/migrations/`](supabase/migrations/): crea la tabla `flotas` y el bucket privado `documentos-vehiculos`, con reglas para que cada cuenta solo vea lo suyo. Con la integración de Supabase con GitHub se aplica solo al llegar a `main`; si no, pegarlo en **SQL Editor** y ejecutarlo.
 2. En **Authentication → URL Configuration → Redirect URLs**, agregar `https://therenadeus.github.io/documentos-vehiculos/` (para que los correos de confirmar cuenta y cambiar contraseña vuelvan a esta página y no a la libreta).
 3. [`config.js`](config.js) ya tiene la *Project URL* y la clave pública del proyecto. Nunca poner ahí la clave *service_role* / *secret*.
 

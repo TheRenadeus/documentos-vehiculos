@@ -1,6 +1,6 @@
--- Documentos de vehículos: pegar completo en Supabase → SQL Editor → Run.
--- Crea (1) la tabla donde cada cuenta guarda su lista de vehículos y documentos,
--- y (2) la carpeta privada (bucket) donde van las fotos y PDF.
+-- Documentos de vehículos: tabla "flotas" (datos de cada cuenta) y bucket privado "documentos-vehiculos" (fotos y PDF).
+-- Se aplica sola con la integración de Supabase con GitHub al llegar a main.
+-- También se puede pegar completo en Supabase → SQL Editor → Run (se puede ejecutar más de una vez).
 
 -- 1) Datos: un documento JSON por cuenta
 create table if not exists public.flotas (
