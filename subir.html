@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mandar un documento del vehículo</title>
+<meta name="description" content="Manda una foto o el PDF de un documento del vehículo a su dueño.">
+<meta property="og:title" content="Mandar un documento del vehículo">
+<meta property="og:description" content="Manda una foto o el PDF del permiso, el SOAP o la revisión técnica.">
 <meta name="theme-color" content="#14212B">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -12,6 +15,7 @@
 /* Página para el conductor: abre el enlace que le mandó el dueño y sube la foto o el PDF de un documento.
    No ve nada de lo que hay guardado: solo manda. El dueño lo acepta o lo rechaza en su app. */
 :root{
+  --r-sm:6px; --r:10px; --r-lg:14px;
   --bg:#EDF0EC; --surface:#FFFFFF; --sunk:#E4E9E4; --ink:#14212A; --muted:#5A6870; --line:#D6DDD7;
   --side:#14212B; --side-ink:#EAF0F2; --side-muted:#93A4AD; --pen:#2457C2; --pen-ink:#fff; --pen-soft:#E2EAFA;
   --debt:#B3362A; --debt-soft:#FBE5E1; --ok:#1C774A; --ok-soft:#DDF0E4;
@@ -33,19 +37,19 @@ h1,h2{font-family:var(--display);margin:0;letter-spacing:-.01em}
 .plate{display:inline-flex;font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:2rem;line-height:1.05;color:#111;background:#FBFBF7;border:3px solid #111;border-radius:10px;padding:4px 14px}
 .top h1{font-size:1.2rem;margin-top:10px;font-weight:600}
 main{padding:18px 14px 40px}
-form,.estado{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:14px}
+form,.estado{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;display:grid;gap:14px}
 .fld{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
-.fld input,.fld select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:inherit;color:var(--ink)}
+.fld input,.fld select{width:100%;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);font:inherit;color:var(--ink)}
 .fld input:focus,.fld select:focus{border-color:var(--pen);outline:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:480px){.two{grid-template-columns:1fr}}
-.subir{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--pen);border-radius:12px;color:var(--pen);font-weight:700;cursor:pointer;text-align:center;padding:10px}
+.subir{display:flex;align-items:center;justify-content:center;gap:10px;min-height:64px;border:2px dashed var(--pen);border-radius:var(--r-lg);color:var(--pen);font-weight:700;cursor:pointer;text-align:center;padding:10px}
 .lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.lista li{display:flex;align-items:center;gap:8px;font-size:.92rem;padding:6px 10px;border-radius:8px;background:var(--sunk)}
+.lista li{display:flex;align-items:center;gap:8px;font-size:.92rem;padding:6px 10px;border-radius:var(--r);background:var(--sunk)}
 .lista li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lista button{border:0;background:none;color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer}
-.leido{border-radius:10px;padding:9px 12px;background:var(--pen-soft);font-size:.88rem;margin:0}
-.primary{border:0;border-radius:12px;padding:14px 16px;font:inherit;font-weight:700;font-size:1.05rem;background:var(--pen);color:var(--pen-ink);cursor:pointer}
+.leido{border-radius:var(--r);padding:9px 12px;background:var(--pen-soft);font-size:.88rem;margin:0}
+.primary{border:0;border-radius:var(--r-lg);padding:14px 16px;font:inherit;font-weight:700;font-size:1.05rem;background:var(--pen);color:var(--pen-ink);cursor:pointer}
 .primary:disabled{opacity:.5;cursor:default}
 .err{color:var(--debt);font-size:.92rem;margin:0;min-height:1.2em}
 .note{color:var(--muted);font-size:.86rem;margin:0}
@@ -54,7 +58,7 @@ details[open] summary{margin-bottom:10px}
 .estado{text-align:center;justify-items:center}
 .estado.ok{border-color:var(--ok)}
 .estado.ok h2{color:var(--ok)}
-.estado button{border:0;border-radius:10px;padding:12px 18px;background:var(--pen);color:var(--pen-ink);font:inherit;font-weight:700}
+.estado button{border:0;border-radius:var(--r);padding:12px 18px;background:var(--pen);color:var(--pen-ink);font:inherit;font-weight:700}
 footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px}
 </style>
 </head>
@@ -80,7 +84,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
     <label class="subir">Sacar foto o elegir PDF<input id="arch" type="file" accept="image/*,application/pdf" multiple hidden></label>
     <ul class="lista" id="lista"></ul>
     <p class="leido" id="leido" hidden></p>
-    <p class="note">Si tienes el PDF original (de la municipalidad, la aseguradora o la planta), mándalo en vez de una foto: las fechas se leen solas.</p>
+    <p class="note">Si tienes el PDF original, mejor que una foto: las fechas se leen solas.</p>
     <div class="two">
       <label class="fld">Vence<input id="vence" type="date"></label>
       <label class="fld">Fecha de emisión<input id="emision" type="date"></label>

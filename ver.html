@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Documentos del vehículo</title>
+<meta name="description" content="Documentos vigentes de este vehículo: permiso de circulación, SOAP, revisión técnica y seguro.">
+<meta property="og:title" content="Documentos del vehículo">
+<meta property="og:description" content="Permiso de circulación, SOAP, revisión técnica y seguro de este vehículo.">
 <meta name="theme-color" content="#14212B">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -12,6 +15,7 @@
 /* Vista de solo lectura que abre la tarjeta NFC del vehículo: pensada para el celular de quien la acerca.
    Arriba la patente grande y si está todo vigente; abajo cada documento con su fecha y sus fotos o PDF. */
 :root{
+  --r-sm:6px; --r:10px; --r-lg:14px;
   --bg:#EDF0EC; --surface:#FFFFFF; --sunk:#E4E9E4; --ink:#14212A; --muted:#5A6870; --line:#D6DDD7;
   --side:#14212B; --side-ink:#EAF0F2; --side-muted:#93A4AD; --pen:#2457C2; --pen-ink:#fff;
   --debt:#B3362A; --debt-soft:#FBE5E1; --ok:#1C774A; --ok-soft:#DDF0E4; --warn:#8C5900; --warn-soft:#FAEFD6;
@@ -32,27 +36,27 @@ h1,h2{font-family:var(--display);margin:0;letter-spacing:-.01em}
 .kicker{color:var(--side-muted);font-size:.85rem;margin:0 0 14px;display:flex;align-items:center;gap:8px}
 .plate{display:inline-flex;font-family:var(--display);font-weight:700;letter-spacing:.08em;font-size:clamp(2rem,10vw,2.8rem);line-height:1.05;color:#111;background:#FBFBF7;border:4px solid #111;border-radius:12px;padding:6px 18px;font-variant-numeric:tabular-nums}
 .top h1{font-size:1.35rem;margin-top:12px;font-weight:600}
-.resumen{margin-top:16px;border-radius:12px;padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:center}
+.resumen{margin-top:16px;border-radius:var(--r-lg);padding:12px 14px;font-weight:700;display:flex;gap:10px;align-items:center}
 .resumen.ok{background:var(--ok-soft);color:var(--ok)} .resumen.mal{background:var(--debt-soft);color:var(--debt)} .resumen.pron{background:var(--warn-soft);color:var(--warn)}
 .resumen svg{flex:none;width:22px;height:22px}
 main{padding:18px 14px 40px;display:grid;gap:12px}
-.doc{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:14px;padding:14px;display:grid;gap:8px}
-.doc.venc{border-left-color:var(--debt)} .doc.pron{border-left-color:var(--warn)}
-.dtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:grid;gap:8px}
+.dtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .dtop h2{font-size:1.15rem}
-.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.85rem;font-weight:700;white-space:nowrap}
-.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.venc{background:var(--debt-soft);color:var(--debt)} .pill.pron{background:var(--warn-soft);color:var(--warn)}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.9rem;font-weight:700;white-space:nowrap}
+.pill::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:currentColor}
+.pill.ok{color:var(--ok)} .pill.venc{color:var(--debt)} .pill.pron{color:var(--warn)}
 dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;font-size:.95rem}
 dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .files{display:grid;gap:8px}
-.files img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:var(--sunk)}
-.pdf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border-radius:10px;background:var(--pen);color:var(--pen-ink);font-weight:700;text-decoration:none}
+.files img{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--line);background:var(--sunk)}
+.pdf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:10px 14px;border-radius:var(--r);background:var(--pen);color:var(--pen-ink);font-weight:700;text-decoration:none}
 .pdf span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sin{color:var(--muted);font-size:.9rem;margin:0}
-.hoja{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in}
+.hoja{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:#fff;cursor:zoom-in}
 .hoja img,.hoja canvas{display:block;width:100%;height:auto;border:0;border-radius:0}
-.cargando{display:grid;place-items:center;min-height:180px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.9rem}
-.pdfnat{display:block;width:100%;height:80vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+.cargando{display:grid;place-items:center;min-height:180px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:.9rem}
+.pdfnat{display:block;width:100%;height:80vh;border:1px solid var(--line);border-radius:var(--r);background:#fff}
 .lb{position:fixed;inset:0;z-index:10;background:#0B1115;overflow:auto;touch-action:pan-x pan-y pinch-zoom}
 .lb img{display:block;width:100%;height:auto;margin:auto;transition:width .15s}
 .lb.zoom img{width:220%;max-width:none}
@@ -60,25 +64,25 @@ dt{color:var(--muted)} dd{margin:0;font-weight:600;font-variant-numeric:tabular-
 .lb .ayuda{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;padding:6px 12px;border-radius:99px;font-size:.8rem;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.lb img{transition:none}}
 .na{color:var(--muted);font-size:.9rem;margin:0;padding:0 4px}
-.estado{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px 18px;text-align:center;display:grid;gap:10px;justify-items:center}
-.estado button{border:0;border-radius:10px;padding:12px 18px;background:var(--pen);color:var(--pen-ink);font:inherit;font-weight:700;min-height:44px}
+.estado{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px 18px;text-align:center;display:grid;gap:10px;justify-items:center}
+.estado button{border:0;border-radius:var(--r);padding:12px 18px;background:var(--pen);color:var(--pen-ink);font:inherit;font-weight:700;min-height:44px}
 .cabeza{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .cabeza .pic{width:min(46vw,230px);flex:none}
 .cabeza .pic svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
-.choqueBtn{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:2px solid #F08A7E;border-radius:12px;background:transparent;color:#FFD9D3;font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer}
+.choqueBtn{margin-top:12px;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:2px solid #F08A7E;border-radius:var(--r-lg);background:transparent;color:#FFD9D3;font:inherit;font-weight:700;font-size:1.02rem;cursor:pointer}
 .choqueBtn[aria-expanded="true"]{background:#B3362A;color:#fff;border-color:#B3362A}
-.choque{background:var(--surface);border:2px solid var(--debt);border-radius:14px;padding:16px;display:grid;gap:12px}
+.choque{background:var(--surface);border:2px solid var(--debt);border-radius:var(--r-lg);padding:16px;display:grid;gap:12px}
 .choque h2{font-size:1.2rem;color:var(--debt)}
 .llamar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.llamar a{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:12px;background:var(--debt);color:#fff;text-decoration:none;font-weight:700;min-height:64px;text-align:center}
+.llamar a{display:grid;justify-items:center;gap:2px;padding:12px 6px;border-radius:var(--r-lg);background:var(--debt);color:#fff;text-decoration:none;font-weight:700;min-height:64px;text-align:center}
 .llamar a b{font-family:var(--display);font-size:1.6rem;line-height:1}
 .llamar a span{font-size:.8rem;font-weight:600}
-.contacto{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--sunk)}
-.contacto a{border-radius:10px;padding:10px 14px;background:var(--pen);color:var(--pen-ink);font-weight:700;text-decoration:none}
+.contacto{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-lg);background:var(--sunk)}
+.contacto a{border-radius:var(--r);padding:10px 14px;background:var(--pen);color:var(--pen-ink);font-weight:700;text-decoration:none}
 .choque ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
-.choque .seg{display:grid;gap:4px;padding:12px 14px;border-radius:12px;background:var(--sunk);font-size:.95rem}
+.choque .seg{display:grid;gap:4px;padding:12px 14px;border-radius:var(--r-lg);background:var(--sunk);font-size:.95rem}
 .choque .seg b{font-family:var(--display)}
-.choque .copiar{justify-self:start;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
+.choque .copiar{justify-self:start;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:var(--r);padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}
 .choque .nota{color:var(--muted);font-size:.85rem;margin:0}
 footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px;line-height:1.6}
 </style>
@@ -150,7 +154,10 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
     $('#nom').textContent = d.nombre || '';
     $('#nom').hidden = !d.nombre;
     const ficha = d.ficha && typeof d.ficha === 'object' ? d.ficha : (window.DV ? DV.fichaDeTexto(d.nombre) : {});
-    if (window.DV) $('#pic').innerHTML = DV.dibujo(ficha, { alt: `Dibujo del vehículo${ficha.color ? ', color ' + ficha.color : ''}` });
+    // sin tipo ni color el dibujo sería un sedán gris genérico: no se muestra
+    const dib = window.DV && (ficha.color || (ficha.tipo && ficha.tipo !== 'auto'));
+    $('#pic').innerHTML = dib ? DV.dibujo(ficha, { alt: `Dibujo del vehículo${ficha.color ? ', color ' + ficha.color : ''}` }) : '';
+    $('#pic').hidden = !dib;
     armarChoque(d);
     const docs = Array.isArray(d.docs) ? d.docs : [];
     const est = docs.map(estado);

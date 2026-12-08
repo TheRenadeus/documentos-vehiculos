@@ -8,17 +8,19 @@
 <meta name="theme-color" content="#14212B">
 <meta property="og:title" content="Los papeles del auto, en una tarjeta">
 <meta property="og:description" content="Acercas el celular y se ven los documentos al día. Desde $12.990 con el primer año incluido.">
+<meta property="og:image" content="https://therenadeus.github.io/documentos-vehiculos/icono-192.png">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <style>
 /* Página de precios. Mismos colores y letra que la app y la vista pública (ver.html):
-   franja oscura arriba con la tarjeta y el celular, después los planes, extras, calculadora de flotas,
-   cómo funciona y preguntas. Los precios salen de la planilla de costos y márgenes. */
+   franja oscura arriba con la oferta y la cita de Carabineros sobre la Ley 21.601, después la lista de precios,
+   la calculadora de flotas, cómo funciona y preguntas. Los precios salen de la planilla de costos y márgenes. */
 :root{
+  --r-sm:6px; --r:10px; --r-lg:14px;
   --bg:#EDF0EC; --surface:#FFFFFF; --sunk:#E4E9E4; --ink:#14212A; --muted:#5A6870; --faint:#8A969C; --line:#D6DDD7;
   --side:#14212B; --side-2:#1D2C37; --side-ink:#EAF0F2; --side-muted:#93A4AD;
   --pen:#2457C2; --pen-ink:#FFFFFF; --pen-soft:#E2EAFA;
   --ok:#1C774A; --ok-soft:#DDF0E4; --warn:#8C5900; --warn-soft:#FAEFD6;
-  --shadow:0 20px 50px rgba(20,33,42,.22); --shadow-sm:0 1px 2px rgba(20,33,42,.06);
+  --shadow-sm:0 1px 2px rgba(20,33,42,.06);
   --display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
   --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
   color-scheme:light;
@@ -28,7 +30,7 @@
   --side:#0B1115; --side-2:#16212A; --side-ink:#E6ECEE; --side-muted:#8597A0;
   --pen:#86A9F2; --pen-ink:#0E1A33; --pen-soft:#1C2A42;
   --ok:#6CCB94; --ok-soft:#162D20; --warn:#E3B25C; --warn-soft:#33280F;
-  --shadow:0 20px 50px rgba(0,0,0,.55); --shadow-sm:none; color-scheme:dark}}
+  --shadow-sm:none; color-scheme:dark}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
@@ -36,38 +38,37 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body)}
 h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.01em;margin:0;text-wrap:balance}
 p{margin:0}
 a{color:var(--pen)}
-:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:4px}
+:focus-visible{outline:2px solid var(--pen);outline-offset:3px;border-radius:var(--r-sm)}
 .top :focus-visible{outline-color:#86A9F2}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
-.skip{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:8px;z-index:9}
+.skip{position:absolute;left:-999px;top:8px;background:var(--surface);color:var(--ink);padding:8px 12px;border-radius:var(--r);z-index:9}
 .skip:focus{left:8px}
 
 /* ---------- botones ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:11px;font-weight:700;text-decoration:none;border:1px solid transparent;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:var(--r);font-weight:700;text-decoration:none;border:1px solid transparent;white-space:nowrap}
 .btn.pri{background:var(--pen);color:var(--pen-ink)}
 .btn.pri:hover{filter:brightness(1.08)}
 .btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
 .btn.sec:hover{border-color:var(--pen);color:var(--pen)}
 .top .btn.sec{background:transparent;color:var(--side-ink);border-color:#3A4B57}
 .top .btn.sec:hover{border-color:var(--side-ink)}
-.btn svg{width:18px;height:18px;flex:none}
 
 /* ---------- franja oscura ---------- */
 .top{background:var(--side);color:var(--side-ink)}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
 .brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none}
-.brand .mark{width:34px;height:34px;border-radius:9px;background:var(--side-2);display:grid;place-items:center}
+.brand .mark{width:34px;height:34px;border-radius:var(--r);background:var(--side-2);display:grid;place-items:center}
 .brand b{font-family:var(--display);font-size:1.08rem;line-height:1.15}
 .bar nav{display:flex;align-items:center;gap:4px}
-.bar nav a{color:var(--side-muted);text-decoration:none;font-weight:600;font-size:.93rem;padding:8px 10px;border-radius:8px;white-space:nowrap}
+.bar nav a{color:var(--side-muted);text-decoration:none;font-weight:600;font-size:.93rem;padding:8px 10px;border-radius:var(--r);white-space:nowrap}
 .bar nav a:hover{color:var(--side-ink);background:var(--side-2)}
 .bar nav a.app{color:var(--side-ink);border:1px solid #3A4B57;margin-left:6px}
 @media (max-width:720px){.bar nav a:not(.app){display:none}}
 @media (max-width:420px){.brand b{font-size:.95rem}.brand .mark{width:30px;height:30px}}
 
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding:36px 0 64px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:end;padding:40px 0 60px}
 .hero h1{font-size:clamp(2.1rem,5.2vw,3.4rem);line-height:1.04}
 .hero .lead{color:#C3CFD5;font-size:1.12rem;margin-top:16px;max-width:34em}
 .desde{margin-top:22px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -75,79 +76,49 @@ a{color:var(--pen)}
 .desde span{color:var(--side-muted)}
 .ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 
-/* tarjeta + celular: lo que de verdad hace el producto */
-.demo{position:relative;min-height:400px}
-.card{position:absolute;left:0;top:70px;width:min(300px,68%);aspect-ratio:85.6/54;border-radius:16px;padding:16px 18px;
-  background:linear-gradient(140deg,#24394A,#14212B 70%);border:1px solid #33495A;box-shadow:var(--shadow);transform:rotate(-7deg);
-  display:flex;flex-direction:column;justify-content:space-between;color:#EAF0F2}
-.card .nfc{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#93A4AD;font-weight:600}
-.card .nfc svg{width:26px;height:26px;color:#3DBE7A}
-.card small{font-size:.74rem;color:#93A4AD}
-.plate{display:inline-flex;align-items:center;font-family:var(--display);font-weight:700;letter-spacing:.08em;color:#111;background:#FBFBF7;border:2px solid #111;border-radius:7px;padding:2px 10px;white-space:nowrap;font-variant-numeric:tabular-nums;width:max-content}
-.card .plate{font-size:1.25rem}
-.phone{position:absolute;right:0;top:0;width:min(250px,62%);border-radius:30px;background:#0B1115;padding:9px;box-shadow:var(--shadow);border:1px solid #2A3944}
-.screen{border-radius:22px;overflow:hidden;background:#EDF0EC;color:#14212A}
-.screen .head{background:#14212B;color:#EAF0F2;padding:14px 12px 14px}
-.screen .head .plate{font-size:1.15rem;border-width:3px}
-.screen .head p{font-size:.7rem;color:#93A4AD;margin-bottom:8px}
-.screen .okbox{margin-top:10px;background:#DDF0E4;color:#1C774A;border-radius:9px;padding:7px 9px;font-weight:700;font-size:.78rem;display:flex;gap:6px;align-items:center}
-.screen .okbox svg{width:15px;height:15px;flex:none}
-.screen ul{list-style:none;margin:0;padding:9px;display:grid;gap:6px}
-.screen li{background:#fff;border:1px solid #D6DDD7;border-left:4px solid #1C774A;border-radius:9px;padding:7px 9px;font-size:.72rem;line-height:1.3}
-.screen li b{display:block;font-size:.78rem}
-.screen li span{color:#5A6870}
-.screen li.pron{border-left-color:#8C5900}
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr;gap:28px;padding-bottom:48px}
-  .demo{min-height:440px;max-width:440px;width:100%;margin:0 auto}
-  .card{top:auto;bottom:0;z-index:2;width:min(270px,66%)}
-}
+/* la cita de Carabineros: es la razón para tener los documentos al día */
+.cita{margin:0;padding-top:20px;border-top:1px solid #33495A}
+.cita .ley{font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#E3B25C}
+.cita blockquote{margin:12px 0 0;font-family:var(--display);font-weight:600;font-size:clamp(1.25rem,2.3vw,1.55rem);line-height:1.3;text-wrap:pretty}
+.cita figcaption{margin-top:12px;color:var(--side-muted);font-size:.9rem}
+.cita figcaption a{color:var(--side-ink)}
+.cita .contexto{margin-top:14px;color:#C3CFD5;font-size:.95rem}
+@media (max-width:860px){.hero{grid-template-columns:1fr;gap:40px;padding-bottom:44px}}
 
 /* ---------- secciones ---------- */
 section.wrap{padding:64px 20px 0}
-.shead{max-width:40em;margin-bottom:26px}
+.shead{max-width:40em;margin-bottom:22px}
 .shead h2{font-size:clamp(1.6rem,3.4vw,2.2rem)}
 .shead p{color:var(--muted);margin-top:8px}
 
-.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch;max-width:860px}
-@media (max-width:760px){.plans{grid-template-columns:1fr;max-width:560px}}
-.plan{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow-sm)}
-.plan.main{border:2px solid var(--pen)}
-.plan .tag{align-self:flex-start;font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--pen-soft);color:var(--pen)}
-.plan h3{font-size:1.3rem}
-.plan .para{color:var(--muted);font-size:.93rem;margin-top:2px}
-.price b{font-family:var(--display);font-size:2.3rem;line-height:1}
-.price span{color:var(--muted);font-size:.92rem;margin-left:4px}
-.price small{display:block;color:var(--muted);font-size:.88rem;margin-top:6px}
-.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:.95rem}
-.plan li{display:flex;gap:9px;align-items:flex-start}
-.plan li svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--ok)}
-.plan .btn{margin-top:auto;width:100%}
-.plan .renov{background:var(--sunk);border-radius:10px;padding:9px 12px;font-size:.9rem}
-.plan .renov b{font-variant-numeric:tabular-nums}
-
-.extras{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:720px}
-.extras table{width:100%;border-collapse:collapse}
-.extras th,.extras td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-.extras tr:last-child td{border-bottom:0}
-.extras thead th{background:var(--sunk);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.extras td:last-child,.extras th:last-child{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
-.extras td small{display:block;color:var(--muted);font-size:.86rem;font-weight:400}
+/* lista de precios */
+.precios{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;max-width:760px;box-shadow:var(--shadow-sm)}
+.precios table{width:100%;border-collapse:collapse}
+.precios th,.precios td{padding:14px 18px;text-align:left;vertical-align:top;border-top:1px solid var(--line)}
+.precios thead th{border-top:0;background:var(--sunk);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.precios .grupo th{background:var(--bg);font-family:var(--display);font-size:1.1rem;padding-top:16px;padding-bottom:10px}
+.precios .grupo span{font-family:var(--body);font-weight:600;font-size:.85rem;color:var(--muted);margin-left:8px}
+.precios td:last-child,.precios thead th:last-child{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.precios td.base{font-family:var(--display);font-size:1.3rem;line-height:1.2}
+.precios td b{font-weight:700}
+.precios td small{display:block;color:var(--muted);font-size:.86rem;font-weight:400;margin-top:2px;font-family:var(--body);line-height:1.45}
+.precios td:first-child small{max-width:38em}
+@media (max-width:480px){.precios th,.precios td{padding:12px 14px}.precios td.base{font-size:1.15rem}}
 .fine{color:var(--muted);font-size:.88rem;margin-top:12px}
+#planes .ctas{margin-top:18px}
 
 /* calculadora */
-.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;max-width:860px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;max-width:860px}
 @media (max-width:720px){.calc{grid-template-columns:1fr}}
 .calc .in{padding:22px;border-right:1px solid var(--line);display:grid;gap:10px;align-content:start}
 @media (max-width:720px){.calc .in{border-right:0;border-bottom:1px solid var(--line)}}
 .calc label{font-weight:700}
 .stepper{display:flex;align-items:stretch;gap:0;max-width:220px}
 .stepper button{width:48px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:inherit;font-size:1.3rem;font-weight:700;cursor:pointer}
-.stepper button:first-child{border-radius:11px 0 0 11px}
-.stepper button:last-child{border-radius:0 11px 11px 0}
+.stepper button:first-child{border-radius:var(--r) 0 0 var(--r)}
+.stepper button:last-child{border-radius:0 var(--r) var(--r) 0}
 .stepper input{width:100%;min-height:50px;border:1px solid var(--line);border-left:0;border-right:0;background:var(--surface);color:var(--ink);text-align:center;font:700 1.3rem var(--display);font-variant-numeric:tabular-nums;-moz-appearance:textfield}
 .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-.calc .in p{color:var(--muted);font-size:.9rem}
 .calc .out{padding:22px;display:grid;gap:14px}
 .row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
 .row span{color:var(--muted)}
@@ -156,30 +127,21 @@ section.wrap{padding:64px 20px 0}
 .row small{display:block;color:var(--muted);font-size:.85rem}
 .calc hr{border:0;border-top:1px solid var(--line);margin:0}
 
-/* pasos */
-.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:p}
-@media (max-width:820px){.steps{grid-template-columns:1fr;max-width:560px}}
-.steps li{counter-increment:p;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px}
-.steps li::before{content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--side);color:var(--side-ink);font:700 1rem var(--display);margin-bottom:12px}
-.steps h3{font-size:1.08rem;margin-bottom:6px}
-.steps p{color:var(--muted);font-size:.95rem}
+/* cómo funciona: tres líneas */
+.pasos{list-style:none;margin:0;padding:0;max-width:760px;counter-reset:p}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:4px;padding:14px 0;border-top:1px solid var(--line)}
+.pasos li:last-child{border-bottom:1px solid var(--line)}
+.pasos li::before{content:counter(p) ".";font:700 1.05rem/1.55 var(--display);color:var(--muted)}
+.pasos b{font-weight:700}
 
 /* preguntas */
 .faq{display:grid;gap:10px;max-width:760px}
-.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
 .faq summary{cursor:pointer;list-style:none;padding:16px 48px 16px 18px;font-weight:700;position:relative}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"";position:absolute;right:20px;top:50%;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
 .faq details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 .faq .a{padding:0 18px 16px;color:var(--muted);display:grid;gap:8px}
-
-/* aviso de la ley */
-.aviso{padding-top:40px}
-.avbox{display:flex;gap:14px;align-items:flex-start;background:var(--warn-soft);color:var(--ink);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);border-radius:16px;padding:18px 20px;max-width:860px}
-.avbox svg{flex:none;width:26px;height:26px;color:var(--warn);margin-top:2px}
-.avbox h2{font-size:1.15rem;color:var(--warn);margin-bottom:6px}
-.avbox p{font-size:.96rem}
-section.wrap#planes{padding-top:40px}
 
 /* cierre */
 .end{margin:72px 0 0;background:var(--side);color:var(--side-ink);padding:44px 0}
@@ -191,7 +153,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
 </style>
 </head>
 <body>
-<a class="skip" href="#planes">Ir a los planes</a>
+<a class="skip" href="#planes">Ir a los precios</a>
 
 <header class="top">
   <div class="wrap">
@@ -201,7 +163,7 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
         <b>Documentos de vehículos</b>
       </a>
       <nav aria-label="Secciones">
-        <a href="#planes">Planes</a>
+        <a href="#planes">Precios</a>
         <a href="#flotas">Flotas</a>
         <a href="#como">Cómo funciona</a>
         <a href="#preguntas">Preguntas</a>
@@ -220,101 +182,45 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
         </div>
       </div>
 
-      <div class="demo" aria-hidden="true">
-        <div class="card">
-          <div class="nfc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8.5a5 5 0 0 1 0 7"/><path d="M9.5 6a9 9 0 0 1 0 12"/><path d="M13 3.5a13 13 0 0 1 0 17"/></svg>Acerca tu celular</div>
-          <span class="plate">BB·CL·12</span>
-          <small>Documentos al día del vehículo</small>
-        </div>
-        <div class="phone">
-          <div class="screen">
-            <div class="head">
-              <p>Documentos del vehículo</p>
-              <span class="plate">BB·CL·12</span>
-              <div class="okbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Todo vigente</div>
-            </div>
-            <ul>
-              <li><b>Permiso de circulación</b><span>Vigente hasta el 31-03-2027</span></li>
-              <li><b>SOAP</b><span>Vigente hasta el 31-03-2027</span></li>
-              <li><b>Revisión técnica</b><span>Vigente hasta el 07-12-2027</span></li>
-              <li class="pron"><b>Seguro automotriz</b><span>Vence en 20 días</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
+      <figure class="cita">
+        <p class="ley">Ley de Tránsito · Ley 21.601</p>
+        <blockquote><p>«Seguirá habiendo una infracción, pero ahora el automóvil o motocicleta será llevado a los aparcaderos, siendo el chofer quien debe correr con los gastos».</p></blockquote>
+        <figcaption>Mayor Rodrigo Melo, 32ª Comisaría de Tránsito de Carabineros, a <a href="https://www.24horas.cl/actualidad/nacional/documentos-digitales-impresos-ley-transito" target="_blank" rel="noopener">24horas</a>.</figcaption>
+        <p class="contexto">Sin permiso de circulación, revisión técnica o SOAP al día, Carabineros y los inspectores municipales pueden retirar el vehículo. La app te avisa qué vence y cuándo.</p>
+      </figure>
     </div>
   </div>
 </header>
 
 <main id="contenido">
-  <aside class="wrap aviso" aria-labelledby="tAviso">
-    <div class="avbox">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>
-      <div>
-        <h2 id="tAviso">Con la Ley de Tránsito (Ley 21.601), no es solo una multa</h2>
-        <p>Si te controlan sin permiso de circulación, sin la revisión técnica al día o sin SOAP, Carabineros y los inspectores municipales pueden retirar el vehículo. «Seguirá habiendo una infracción, pero ahora el automóvil o motocicleta será llevado a los aparcaderos, siendo el chofer quien debe correr con los gastos», explicó el mayor Rodrigo Melo, de la 32ª Comisaría de Tránsito, a <a href="https://www.24horas.cl/actualidad/nacional/documentos-digitales-impresos-ley-transito" target="_blank" rel="noopener">24horas</a>. La app te avisa qué vence y cuándo, y cuando renuevas, la tarjeta muestra el documento nuevo.</p>
-      </div>
-    </div>
-  </aside>
   <section id="planes" class="wrap" aria-labelledby="tPlanes">
     <div class="shead">
-      <h2 id="tPlanes">Planes</h2>
+      <h2 id="tPlanes">Precios</h2>
       <p>Pagas la tarjeta una vez y después solo la renovación anual. Sin contratos.</p>
     </div>
-
-    <div class="plans">
-      <article class="plan main" aria-labelledby="pPersona">
-        <span class="tag">Para tu auto</span>
-        <div>
-          <h3 id="pPersona">Persona</h3>
-          <p class="para">Un vehículo, una tarjeta.</p>
-        </div>
-        <p class="price"><b class="num">$12.990</b><span>pago único</span><small>Incluye la tarjeta y el primer año. IVA incluido.</small></p>
-        <p class="renov">Desde el segundo año: <b>$9.990 al año</b></p>
-        <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tarjeta NFC grabada con el enlace de tu vehículo</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Se ven los PDF y fotos originales, sin descargar nada</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>La app te muestra qué vence y cuándo</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Tú eliges qué documentos se muestran</li>
-        </ul>
-        <a class="btn pri pedir" data-plan="Persona" href="./">Pedir mi tarjeta</a>
-      </article>
-
-      <article class="plan" aria-labelledby="pFlota">
-        <span class="tag">Empresas</span>
-        <div>
-          <h3 id="pFlota">Flotas</h3>
-          <p class="para">Transporte, colectivos, furgones escolares, empresas con vehículos.</p>
-        </div>
-        <p class="price"><b class="num">$2.000</b><span>+ IVA por vehículo al mes</span><small>Mínimo $15.000 + IVA al mes.</small></p>
-        <p class="renov">Tarjetas: <b>$3.000 + IVA</b> c/u, o incluidas si pagas el año</p>
-        <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Todos los vehículos en una sola cuenta</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Lista de lo que vence y calendario de los próximos 12 meses</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Exportar todo a Excel</li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Una tarjeta por vehículo para el conductor</li>
-        </ul>
-        <a class="btn sec" href="#flotas">Calcular mi flota</a>
-      </article>
-
-    </div>
-  </section>
-
-  <section id="extras" class="wrap" aria-labelledby="tExtras">
-    <div class="shead">
-      <h2 id="tExtras">Extras para personas</h2>
-    </div>
-    <div class="extras">
+    <div class="precios">
       <table>
         <thead><tr><th scope="col">Qué</th><th scope="col">Precio</th></tr></thead>
         <tbody>
-          <tr><td>Renovación anual<small>Para seguir actualizando tus documentos desde el segundo año.</small></td><td>$9.990 al año</td></tr>
+          <tr class="grupo"><th colspan="2" scope="colgroup">Personas<span>IVA incluido</span></th></tr>
+          <tr><td><b>Tarjeta + primer año</b><small>Un vehículo, una tarjeta NFC grabada con su enlace. Se ven los PDF y fotos originales sin descargar nada, la app te muestra qué vence y cuándo, y tú eliges qué documentos se muestran.</small></td><td class="base">$12.990<small>pago único</small></td></tr>
+          <tr><td>Renovación anual<small>Desde el segundo año, para seguir actualizando tus documentos.</small></td><td>$9.990<small>al año</small></td></tr>
           <tr><td>Tarjeta para otro vehículo o de repuesto<small>Cada vehículo tiene su propio enlace.</small></td><td>$6.990</td></tr>
           <tr><td>Sticker o llavero NFC<small>Para pegar en el parabrisas por dentro o llevar con las llaves.</small></td><td>$7.990</td></tr>
+        </tbody>
+        <tbody>
+          <tr class="grupo"><th colspan="2" scope="colgroup">Flotas<span>más IVA</span></th></tr>
+          <tr><td><b>Por vehículo</b><small>Transporte, colectivos, furgones escolares y empresas con vehículos. Todos los vehículos en una sola cuenta, la lista de lo que vence, el calendario de los próximos 12 meses y todo exportable a Excel.</small></td><td class="base">$2.000<small>al mes</small></td></tr>
+          <tr><td>Mínimo mensual<small>Hasta 7 vehículos pagas el mínimo.</small></td><td>$15.000<small>al mes</small></td></tr>
+          <tr><td>Tarjeta por vehículo para el conductor<small>Incluidas si pagas el año.</small></td><td>$3.000<small>c/u</small></td></tr>
         </tbody>
       </table>
     </div>
     <p class="fine">Los precios para personas incluyen IVA. Los de flotas son más IVA.</p>
+    <div class="ctas">
+      <a class="btn pri pedir" data-plan="Persona" href="./">Pedir mi tarjeta</a>
+      <a class="btn sec" href="#flotas">Calcular mi flota</a>
+    </div>
   </section>
 
   <section id="flotas" class="wrap" aria-labelledby="tFlotas">
@@ -330,7 +236,6 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
           <input id="nVeh" type="number" inputmode="numeric" min="1" max="2000" value="10">
           <button type="button" id="mas" aria-label="Un vehículo más">+</button>
         </div>
-        <p>Cambia el número y el cálculo se actualiza.</p>
       </div>
       <div class="out" aria-live="polite">
         <div class="row big"><span>Al mes</span><b id="rMes">$20.000 + IVA</b></div>
@@ -346,10 +251,10 @@ footer .wrap{border-top:1px solid #26353F;padding-top:20px;display:grid;gap:6px}
     <div class="shead">
       <h2 id="tComo">Cómo funciona</h2>
     </div>
-    <ol class="steps">
-      <li><h3>Subes tus documentos</h3><p>En la app, sacas una foto o subes el PDF de cada documento y anotas cuándo vence.</p></li>
-      <li><h3>Recibes la tarjeta</h3><p>Viene grabada con el enlace de tu vehículo. La dejas en la guantera, en la billetera o con las llaves.</p></li>
-      <li><h3>Acercas el celular</h3><p>Se abre la página del vehículo con los documentos vigentes. Cuando renuevas uno, subes el nuevo y la tarjeta lo muestra solo.</p></li>
+    <ol class="pasos">
+      <li><p><b>Subes tus documentos</b> en la app: una foto o el PDF de cada uno, con su fecha de vencimiento.</p></li>
+      <li><p><b>Recibes la tarjeta</b> grabada con el enlace de tu vehículo, para la guantera, la billetera o las llaves.</p></li>
+      <li><p><b>Acercas el celular</b> y se abren los documentos vigentes. Cuando renuevas uno, la tarjeta muestra el nuevo.</p></li>
     </ol>
   </section>
 
