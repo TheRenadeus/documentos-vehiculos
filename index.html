@@ -578,7 +578,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastUndo">Deshacer</button></div>
 
 <script src="config.js?v=3"></script>
-<script src="comun.js?v=1"></script>
+<script src="comun.js?v=2"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -1981,6 +1981,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       caja.textContent = 'Este PDF no trae texto que se pueda leer (puede ser un escaneo). Completa las fechas a mano.'; return;
     }
     const v = vehiculos.get(ed.vid), malo = [], leido = [];
+    if (r.informe) malo.push(`Este PDF es un informe (${r.informe}), no el documento original: no sirve como ${TIPO[tipoSel.value].n} y sus fechas no se usan.`);
     if (r.tipo && r.tipo !== tipoSel.value) {
       if (ed.libre && !ed.did) { tipoSel.value = r.tipo; tipoSel.dispatchEvent(new Event('change')); leido.push(`es ${TIPO[r.tipo].n}`); }
       else malo.push(`Este PDF parece ser ${TIPO[r.tipo].n}, no ${TIPO[tipoSel.value].n}.`);

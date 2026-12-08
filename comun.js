@@ -183,6 +183,10 @@ window.DV = (() => {
     ['padron', /certificado\s+de\s+inscripci[oó]n|padr[oó]n|registro\s+(?:nacional\s+)?de\s+veh[ií]culos\s+motorizados/i],
     ['seguro', /p[oó]liza\s+de\s+seguro|seguro\s+(?:automotriz|de\s+veh[ií]culo|full|todo\s+riesgo)/i],
   ];
+  const INFORMES = [
+    ['Autofact', /\bautofact\b/i],
+    ['informe del vehículo', /\binforme\s+(?:hist[oó]rico\s+)?(?:del\s+)?veh[ií]culo\b|\bhistorial\s+de\s+propietarios\b/i],
+  ];
   const ASEGURADORAS = 'BCI Seguros|HDI|Mapfre|Sura|Liberty|Zurich|Chubb|Consorcio|Reale|Renta Nacional|FID|Southbridge|Orion|Unnio|Mutual de Seguros|AXA|Penta|BNP|Cardif|Falabella|Ripley|Bice|Continental|Contempora|Assurant|Suramericana';
   const MARCAS = 'Toyota|Nissan|Chevrolet|Hyundai|Kia|Suzuki|Mazda|Mitsubishi|Ford|Peugeot|Renault|Volkswagen|VW|Subaru|Honda|Chery|MG|Great Wall|Haval|JAC|Changan|Citro[eë]n|Fiat|Jeep|RAM|Dodge|BMW|Mercedes[- ]Benz|Mercedes|Audi|Volvo|Opel|SsangYong|KGM|Maxus|BYD|Geely|DFSK|Foton|JMC|Isuzu|Hino|Mahindra|Tata|Skoda|Seat|Cupra|Mini|Lexus|Land Rover|Porsche|Jetour|Omoda|GAC|Dongfeng|Baic|Kaiyi|Exeed|FAW|Iveco|Scania|Freightliner|Kenworth|Yamaha|Kawasaki|KTM|Bajaj|Harley[- ]Davidson|Royal Enfield|Benelli|Keeway|Ducati|Vespa|Piaggio|Zontes|Lifan|Loncin|TVS|Hero|Motomel|Voge|CFMoto|Takasaki|Shineray|Brilliance|Lifan|Samsung|Daewoo|SEAT|Alfa Romeo|Jaguar|Tesla|Zotye|Hafei|Chana|Zx Auto|ZNA|Karry|Kyc|Sinotruk|Shacman|Howo';
   const RE_VEH = new RegExp(`\\b(${MARCAS})\\s+([A-Za-z0-9][A-Za-z0-9\\-\\.\\/ ]{0,30}?)\\s+((?:19|20)\\d{2})\\b(?:\\s*,\\s*([A-Za-zÁÉÍÓÚÑáéíóúñ ]{3,25}))?`, 'i');
@@ -195,9 +199,13 @@ window.DV = (() => {
     const t = String(texto || '');
     const r = { tipo: '', vence: '', emision: '', numero: '', patente: '', emisor: '', ficha: {} };
     if (!t.trim()) return r;
+    // informes que resumen el vehículo (Autofact y parecidos): nombran el permiso, la revisión, etc., pero no son ninguno.
+    // De ellos solo sirven la patente y los datos del vehículo; sus fechas son las del informe.
+    const inf = INFORMES.find(([, re]) => re.test(t));
+    if (inf) r.informe = inf[0];
     // qué documento es: el primero que aparece (el título va arriba)
     let mejor = Infinity;
-    for (const [id, re] of TIPOS_DOC) { const m = re.exec(t); if (m && m.index < mejor) { mejor = m.index; r.tipo = id; } }
+    if (!inf) for (const [id, re] of TIPOS_DOC) { const m = re.exec(t); if (m && m.index < mejor) { mejor = m.index; r.tipo = id; } }
     // fechas, según la etiqueta más cercana antes de cada una
     const fs = fechas(t), vence = [], emision = [], sueltas = [];
     fs.forEach((x, k) => {
@@ -227,12 +235,15 @@ window.DV = (() => {
     }
     if (r.tipo === 'padron') r.vence = '';
     if (r.vence && r.emision && r.vence < r.emision) r.vence = '';
+    if (inf) r.vence = r.emision = '';
     // número o folio (con al menos un dígito)
-    const NUMS = [
-      /(?:n[°º]\.?|nro\.?|n[uú]mero)\s*(?:de\s+)?(?:la\s+)?(?:permiso|p[oó]liza|folio|certificado|documento|comprobante)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,30})/i,
-      /(?:p[oó]liza|folio|certificado)\s*(?:n[°º]\.?|nro\.?)?\s*[:#]?\s*([A-Z0-9]*\d[A-Z0-9\-\/.]{2,30})/i,
-    ];
-    for (const re of NUMS) { const m = re.exec(t); if (m && /\d/.test(m[1])) { r.numero = m[1].replace(/[.\-\/]+$/, ''); break; } }
+    const NUMS = r.tipo === 'padron'
+      // el padrón / CAV trae también la póliza del SOAP: su número es el folio del certificado
+      ? [/folio\s*[:#]?\s*([A-Z0-9]*\d[A-Z0-9\-]{3,30})/i,
+         /(?:n[°º]\.?|nro\.?|n[uú]mero)\s*(?:de\s+)?(?:certificado|documento)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,30})/i]
+      : [/(?:n[°º]\.?|nro\.?|n[uú]mero)\s*(?:de\s+)?(?:la\s+)?(?:permiso|p[oó]liza|folio|certificado|documento|comprobante)\s*[:#]?\s*([A-Z0-9][A-Z0-9\-\/.]{2,30})/i,
+         /(?:p[oó]liza|folio|certificado)\s*(?:n[°º]\.?|nro\.?)?\s*[:#]?\s*([A-Z0-9]*\d[A-Z0-9\-\/.]{2,30})/i];
+    if (!inf) for (const re of NUMS) { const m = re.exec(t); if (m && /\d/.test(m[1])) { r.numero = m[1].replace(/[.\-\/]+$/, ''); break; } }
     // patente
     const PAT = '([A-Z]{2}[\\s·.\\-]?[A-Z]{2}[\\s·.\\-]?\\d{2}|[A-Z]{2}[\\s·.\\-]?\\d{2}[\\s·.\\-]?\\d{2}|[A-Z]{3}[\\s·.\\-]?\\d{2,3})';
     let m = new RegExp(`(?:patente|p\\.?p\\.?u\\.?|placa(?:\\s+patente)?(?:\\s+[uú]nica)?)\\s*[:#]?\\s*${PAT}`, 'i').exec(t)
@@ -243,13 +254,15 @@ window.DV = (() => {
     const muni = /((?:ilustre\s+)?municipalidad\s+de\s+[A-Za-zÁÉÍÓÚÑáéíóúñ .]{2,40})/i.exec(t);
     const aseg = new RegExp(`\\b(${ASEGURADORAS})\\b[^\\n]{0,40}`, 'i').exec(t);
     const planta = /planta(?:\s+de\s+revisi[oó]n\s+t[eé]cnica)?\s*[:\-]\s*([^\n]{3,60})/i.exec(t);
-    if (r.tipo === 'permiso' && muni) r.emisor = limpio(muni[1]);
+    if (inf) r.emisor = '';
+    else if (r.tipo === 'permiso' && muni) r.emisor = limpio(muni[1]);
     else if ((r.tipo === 'soap' || r.tipo === 'seguro') && aseg) r.emisor = limpio(aseg[0]);
     else if ((r.tipo === 'soap' || r.tipo === 'seguro')) {
       const l = lineas.find(s => /(seguros|s\.\s?a\.|aseguradora|compa[nñ][ií]a)/i.test(s) && !/obligatorio|p[oó]liza|prima|vigencia|\bsoap\b/i.test(s) && s.length < 80);
       if (l) r.emisor = l;
     } else if (r.tipo === 'revision' && planta) r.emisor = limpio(planta[1]);
-    else if (r.tipo === 'padron') r.emisor = /registro\s+civil/i.test(t) ? 'Registro Civil' : '';
+    // "Registro Civil" puede venir partido ("SERVICIO DE REGISTRO … / CIVIL E IDENTIFICACIÓN") o como registrocivil.gob.cl
+    else if (r.tipo === 'padron') r.emisor = /registro\s*civil|servicio\s+de\s+registro\b|\bSRCeI\b/i.test(t) ? 'Registro Civil' : '';
     else if (muni) r.emisor = limpio(muni[1]);
     // datos del vehículo (el padrón los trae con etiqueta; los demás suelen traer "Marca Modelo Año, color")
     const f = r.ficha;
@@ -257,7 +270,9 @@ window.DV = (() => {
     f.modelo = busca(/\bmodelo\s*[:\-]?\s*([^\n]{1,40})/i, t);
     f.anio = busca(/\ba[ñn]o(?:\s+de\s+fabricaci[oó]n)?\s*[:\-]?\s*((?:19|20)\d{2})\b/i, t);
     f.color = busca(/\bcolor\s*[:\-]?\s*([A-Za-zÁÉÍÓÚÑáéíóúñ ]{3,30})/i, t);
-    f.motor = busca(/(?:n[°º]\.?|nro\.?|n[uú]mero)\s*(?:de\s+)?motor\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-]{3,25})/i, t);
+    // el n° de motor puede traer un espacio ("CWS 563899"); la segunda parte tiene que llevar un dígito para no tomar la palabra siguiente
+    f.motor = busca(/(?:n[°º]\.?|nro\.?|n[uú]mero)\s*(?:de\s+)?motor\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-]{1,25}(?:[ ](?=[A-Z0-9\-]*\d)[A-Z0-9\-]{2,20})?)/i, t);
+    if (f.motor.replace(/\s/g, '').length < 4) f.motor = '';
     f.chasis = busca(/(?:n[°º]\.?|nro\.?|n[uú]mero)\s*(?:de\s+)?(?:chasis|chassis|vin|serie)\s*[:\-]?\s*([A-Z0-9][A-Z0-9\-]{5,25})/i, t);
     const tv = /tipo(?:\s+de)?\s+veh[ií]culo\s*[:\-]?\s*([A-ZÁÉÍÓÚÑa-záéíóúñ ]{3,25})/i.exec(t);
     const v = RE_VEH.exec(t);

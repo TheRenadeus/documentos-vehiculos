@@ -99,7 +99,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
 <footer class="wrap">Solo puedes mandar documentos de este vehículo. No se ve nada de lo que el dueño tiene guardado.</footer>
 
 <script src="config.js?v=3"></script>
-<script src="comun.js?v=1"></script>
+<script src="comun.js?v=2"></script>
 <script>
 {
   const $ = s => document.querySelector(s);
@@ -172,6 +172,7 @@ footer{color:var(--muted);font-size:.82rem;text-align:center;padding:0 18px 30px
   async function leer(blob) {
     const c = $('#leido'); c.hidden = false; c.textContent = 'Leyendo el PDF…';
     let r; try { r = DV.analizar(await DV.textoPdf(blob)); } catch { r = null; }
+    if (r && r.informe) { c.textContent = `Ojo: este PDF es un informe (${r.informe}), no el documento original. Manda el PDF o una foto del documento.`; return; }
     if (!r || (!r.vence && !r.emision && !r.numero && !r.tipo)) { c.textContent = 'No se pudo leer el PDF. Pon la fecha de vencimiento a mano.'; return; }
     const lei = [];
     if (r.tipo && r.tipo !== $('#tipo').value) { $('#tipo').value = r.tipo; $('#tipo').onchange(); lei.push('es ' + $('#tipo').selectedOptions[0].textContent); }
