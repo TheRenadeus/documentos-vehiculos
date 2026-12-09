@@ -13,5 +13,5 @@ window.VEHICULOS_CONFIG = {
   contacto: { whatsapp: '' },
   // Botón "Entrar con un enlace a mi correo" en la pantalla de acceso. Dejarlo en false hasta configurar el SMTP propio
   // en Supabase (supabase/CORREOS.md, paso 4); si no, el correo no llega y la persona ve un error.
-  enlaceCorreo: false
+  enlaceCorreo: true
 };
