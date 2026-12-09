@@ -12,6 +12,8 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 - **Calendario**: qué vence cada mes, los próximos 12 meses de un vistazo, y qué ya se renovó.
 - **Acceso con cuenta**: al abrir la app se pide correo y contraseña (o crear una cuenta) antes de ver cualquier vehículo. Los datos quedan en internet y se ven igual en todos los equipos.
 - **Exportar para Excel** (todo o por mes).
+- **Avisos por correo**: cada mañana el servidor manda un correo con lo que vence en 30 días, 7 días, mañana o ya venció (cada aviso una sola vez). Se activa siguiendo [`supabase/CORREOS.md`](supabase/CORREOS.md).
+- **Entrar sin contraseña**: con un enlace al correo o con Google (el botón aparece cuando Google está activado en Supabase).
 - **Avisos en el calendario del teléfono**: un archivo `.ics` con cada vencimiento y alarmas 30 días, 7 días y el día antes.
 - **Cerrar sesión limpia el equipo**: si todo ya está en internet, se borra la copia local para que nadie más la vea en ese equipo.
 - **Enlace público por vehículo (para tarjeta NFC)**: un enlace secreto de solo lectura (`ver.html#<token>`) que muestra los documentos vigentes con sus fotos y PDF, sin cuenta. Se actualiza solo al renovar. Se elige qué documentos mostrar (el padrón va oculto por defecto), y se puede cambiar o desactivar. En Chrome de Android se graba directo en la tarjeta con el botón «Grabar en tarjeta NFC».
