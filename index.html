@@ -222,6 +222,16 @@ details.ant li .sp{flex:1}
 details.edit{border:1px solid var(--line);border-radius:var(--r-lg)}
 details.edit summary{padding:10px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:.9rem}
 
+/* kilometraje */
+.kmbox{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;display:grid;gap:8px}
+.kmform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.kmform .fld input{padding:9px 10px;font-size:.98rem;font-variant-numeric:tabular-nums}
+.kmform button{min-height:42px}
+.kmbox .err:empty{display:none}
+.card .km{font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:-2px}
+.card .km::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+.card .km.venc{color:var(--debt)} .card .km.pron{color:var(--warn)}
+
 /* ficha del vehículo */
 .vfig{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center;padding:10px 12px;border-radius:var(--r-lg);background:var(--sunk)}
 .vfig.sin{grid-template-columns:minmax(0,1fr)}
@@ -295,6 +305,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   .two{grid-template-columns:1fr}
   .dlg{padding:18px}
   .vfig{grid-template-columns:1fr}
+  .kmform{grid-template-columns:1fr 1fr}
+  .kmform label:first-child,.kmform button{grid-column:1/-1}
   #veh .btns{display:grid;grid-template-columns:1fr 1fr}
   .vfig .pic{max-width:240px}
 }
@@ -339,7 +351,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
 
     <!-- POR VENCER -->
     <section id="v-vencer" hidden style="display:grid;gap:16px">
-      <div class="vhead"><div><h1>Por vencer</h1><p>Lo vencido, lo que vence en los próximos 30 días y lo que falta subir.</p></div><div class="btns"><button class="ghost" id="bInforme">Imprimir informe</button><button class="ghost" id="bCsvTodo">Exportar todo para Excel</button></div></div>
+      <div class="vhead"><div><h1>Por vencer</h1><p>Lo vencido, lo que vence en los próximos 30 días, lo que falta subir y las mantenciones por kilometraje.</p></div><div class="btns"><button class="ghost" id="bInforme">Imprimir informe</button><button class="ghost" id="bCsvTodo">Exportar todo para Excel</button></div></div>
       <div class="box panel-box bandeja" id="bandeja" hidden style="max-width:none"><h2 id="bandejaTit">Enviados por conductores</h2><ul class="docs" id="bandejaLista"></ul></div>
       <div class="kpis">
         <div class="kpi panel-box"><span>Vencidos</span><b id="kV" class="num" style="color:var(--debt)">0</b><small id="kVsub"></small></div>
@@ -439,6 +451,17 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     <p class="banner" id="vTras" hidden></p>
     <div class="bandeja" id="vEnvios" hidden></div>
     <ul class="docs" id="vDocs"></ul>
+    <section class="kmbox" aria-labelledby="vKmTit">
+      <div class="dtop"><b id="vKmTit">Kilometraje</b><span class="pill" id="vKmEst" hidden></span><span class="sp"></span><button class="mini" id="vKmHecha" type="button" hidden>Mantención hecha</button></div>
+      <p class="dmeta" id="vKmTxt"></p>
+      <form class="kmform" id="vKmForm" novalidate>
+        <label class="fld">Kilometraje actual<input id="vKmAct" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 45.200"></label>
+        <label class="fld">Próxima mantención a los<input id="vKmProx" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 50.000"></label>
+        <label class="fld">Cada (opcional)<input id="vKmCada" type="text" inputmode="numeric" autocomplete="off" placeholder="Ej.: 10.000"></label>
+        <button class="ghost" type="submit">Guardar</button>
+      </form>
+      <p class="err" id="vKmErr" role="alert"></p>
+    </section>
     <div class="ofi" id="vOfi"></div>
     <div class="btns"><button class="ghost" id="vOtro">+ Agregar otro documento</button><button class="ghost" id="vPub">Enlace público / NFC</button><button class="ghost" id="vCond">Enlace para el conductor</button><button class="ghost" id="vEditar">Editar, traspasar o borrar</button></div>
     <p class="note" id="vNota"></p>
@@ -679,6 +702,19 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (r.pron.length) return `${nombreDoc(r.pron[0].vig)} ${r.pron[0].e.t}`;
     return v.docs.length ? 'todo al día' : 'sin documentos';
   }
+  // mantención por kilometraje: avisa cuando faltan KM_AVISO km o menos
+  const KM_AVISO = 1000;
+  const fmtKm = n => `${n.toLocaleString('es-CL')} km`;
+  function estadoKm(v) {
+    const k = v.km; if (!k || !k.prox || !k.actual) return null;
+    const f = k.prox - k.actual;
+    if (f < 0) return { c: 'venc', t: `pasada por ${fmtKm(-f)}`, faltan: f };
+    if (f === 0) return { c: 'venc', t: 'toca ahora', faltan: 0 };
+    return { c: f <= KM_AVISO ? 'pron' : 'ok', t: `faltan ${fmtKm(f)}`, faltan: f };
+  }
+  const textoKm = (e, corto) => e.c === 'venc' ? (e.faltan === 0 ? 'Mantención: toca ahora' : `Mantención ${e.t}`)
+    : corto ? `Mantención en ${fmtKm(e.faltan)}` : `Faltan ${fmtKm(e.faltan)} para la mantención`;
+  const avisosKm = () => [...vehiculos.values()].map(v => ({ v, k: estadoKm(v) })).filter(x => x.k && x.k.c !== 'ok').sort((a, b) => a.k.faltan - b.k.faltan);
 
   // ---------- archivos en este equipo (IndexedDB: aguanta fotos y PDF, localStorage no) ----------
   const idb = (() => {
@@ -750,14 +786,21 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (o.tipo && !DV.TIPOS.some(t => t[0] === o.tipo)) delete o.tipo;
     return o;
   }
-  const normEnvio = x => x && typeof x.token === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(x.token) ? { token: x.token } : null;
+  // kilometraje: actual (y la fecha en que se anotó), a cuántos km toca la próxima mantención y cada cuántos km se hace
+  function normKm(k) {
+    if (!k || typeof k !== 'object') return null;
+    const n = x => { const y = Math.round(Number(x)); return Number.isFinite(y) && y > 0 && y < 1e7 ? y : 0; };
+    const o = { actual: n(k.actual), prox: n(k.prox), cada: n(k.cada), fecha: esYmd(k.fecha) ? k.fecha : '' };
+    return o.actual || o.prox || o.cada ? o : null;
+  }
+  const normEnvio = x =>x && typeof x.token === 'string' && /^[A-Za-z0-9_-]{20,64}$/.test(x.token) ? { token: x.token } : null;
   const normTras = x => x && typeof x.codigo === 'string' && /^[A-Z0-9]{12}$/.test(x.codigo) ? { codigo: x.codigo, expira: txt(x.expira, 40) } : null;
   function normalizar(d) {
     const m = new Map();
     for (const v of (d && Array.isArray(d.vehiculos) ? d.vehiculos : [])) {
       if (!v || !v.id) continue;
       m.set(String(v.id), { id: String(v.id), patente: normPat(v.patente || '') || 'SINPAT', nombre: txt(v.nombre, 120), nota: txt(v.nota, 300),
-        conductor: txt(v.conductor, 80), ficha: normFicha(v.ficha),
+        conductor: txt(v.conductor, 80), ficha: normFicha(v.ficha), km: normKm(v.km),
         noAplica: (Array.isArray(v.noAplica) ? v.noAplica : []).filter(t => BASE.includes(t)), mod: Number(v.mod) || 0,
         pub: normPub(v.pub), envio: normEnvio(v.envio), traspaso: normTras(v.traspaso),
         docs: (Array.isArray(v.docs) ? v.docs : []).map(normDoc).filter(Boolean) });
@@ -772,7 +815,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     }
   }
   const firmaPub = p => p ? [p.token, [...p.ocultos].sort(), p.contacto ? [p.contacto.nombre, p.contacto.tel] : null] : null;
-  const firmaExtra = v => [v.conductor || '', FICHA_K.map(k => (v.ficha && v.ficha[k]) || ''), v.envio ? v.envio.token : '', v.traspaso ? [v.traspaso.codigo, v.traspaso.expira] : ''];
+  const firmaExtra = v => [v.conductor || '', FICHA_K.map(k => (v.ficha && v.ficha[k]) || ''), v.envio ? v.envio.token : '', v.traspaso ? [v.traspaso.codigo, v.traspaso.expira] : '',
+    v.km ? [v.km.actual, v.km.prox, v.km.cada, v.km.fecha] : ''];
   const firmaV = v => JSON.stringify([v.patente, v.nombre, v.nota || '', [...(v.noAplica || [])].sort(), firmaPub(v.pub), firmaExtra(v)]);
   const firmaD = (v, d) => JSON.stringify([v.id, d.tipo, d.nombre || '', d.numero || '', d.emisor || '', d.emision || '', d.vence || '', d.nota || '', d.archivos.map(a => [a.id, a.nombre, a.mime, a.tam])]);
   function recordarFirmas() {
@@ -815,7 +859,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const vs = new Map(), ds = new Map();
     for (const d of [a, b]) for (const v of d.vehiculos || []) {
       const pv = vs.get(v.id);
-      if (!pv || (v.mod || 0) > (pv.mod || 0)) vs.set(v.id, { id: v.id, patente: v.patente, nombre: v.nombre || '', nota: v.nota || '', conductor: v.conductor || '', ficha: v.ficha || {},
+      if (!pv || (v.mod || 0) > (pv.mod || 0)) vs.set(v.id, { id: v.id, patente: v.patente, nombre: v.nombre || '', nota: v.nota || '', conductor: v.conductor || '', ficha: v.ficha || {}, km: v.km || null,
         noAplica: v.noAplica || [], pub: v.pub || null, envio: v.envio || null, traspaso: v.traspaso || null, mod: v.mod || 0 });
       for (const x of v.docs || []) { const px = ds.get(x.id); if (!px || (x.mod || 0) > (px.mod || 0)) ds.set(x.id, { ...x, _v: v.id }); }
     }
@@ -1272,12 +1316,14 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (nV) partes.push(cuantos(nV, 'vencido', 'vencidos'));
     if (nP) partes.push(`${nP} ${nP === 1 ? 'vence' : 'vencen'} pronto`);
     if (nF) partes.push(`${nF} por subir`);
-    $('#totalSub').textContent = !vehiculos.size ? 'Sin vehículos todavía'
-      : nV + nP ? `${nV + nP} por renovar${nF ? ` · ${nF} por subir` : ''}`
-      : nF ? `${nF} por subir` : 'Todo al día';
-    $('#resDot').className = 'dot ' + (!vehiculos.size ? '' : nV || nF ? 'warn' : nP ? 'wait' : 'ok');
+    const mk = avisosKm(), nM = mk.length, nMv = mk.filter(x => x.k.c === 'venc').length;
+    const mant = nM ? cuantos(nM, 'mantención', 'mantenciones') : '';
+    if (nM) partes.push(mant + ' por kilometraje');
+    const linea = [nV + nP ? `${nV + nP} por renovar` : '', nF ? `${nF} por subir` : '', mant].filter(Boolean);
+    $('#totalSub').textContent = !vehiculos.size ? 'Sin vehículos todavía' : linea.length ? linea.join(' · ') : 'Todo al día';
+    $('#resDot').className = 'dot ' + (!vehiculos.size ? '' : nV || nF || nMv ? 'warn' : nP || nM ? 'wait' : 'ok');
     $('#resBox').title = partes.join(' · ');
-    $('#nVencer').textContent = nV + nP; $('#nVencer').hidden = !(nV + nP);
+    $('#nVencer').textContent = nV + nP + nM; $('#nVencer').hidden = !(nV + nP + nM);
     if (vista === 'vehiculos') { renderLista(todos); renderProximos(); }
     if (vista === 'vencer') renderVencer(todos, p);
     if (vista === 'calendario') renderCalendario();
@@ -1303,6 +1349,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       b.append(top, n);
       if (v.conductor) b.append(el('span', 'cond', `Conductor: ${v.conductor}`));
       b.append(s);
+      const ek = estadoKm(v);
+      if (ek && ek.c !== 'ok') b.append(el('span', 'km ' + ek.c, textoKm(ek, true)));
       b.onclick = () => abrirVeh(v.id); lista.append(b);
     });
     if (crudo && !todos.some(x => x.v.patente === qp)) {
@@ -1353,11 +1401,12 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     $('#kV').textContent = venc.length; $('#kVsub').textContent = venc.length ? `en ${cuantos(vehDe(venc), 'vehículo', 'vehículos')}` : 'nada vencido';
     $('#kP').textContent = pron.length; $('#kPsub').textContent = pron.length ? `en ${cuantos(vehDe(pron), 'vehículo', 'vehículos')}` : 'nada en los próximos 30 días';
     $('#kF').textContent = falta.length; $('#kFsub').textContent = falta.length ? `en ${cuantos(vehDe(falta), 'vehículo', 'vehículos')}` : 'no falta nada';
-    const okN = todos.filter(x => x.r.c === 'ok').length;
+    const mk = avisosKm();
+    const okN = todos.filter(x => x.r.c === 'ok' && !mk.some(m => m.v === x.v)).length;
     $('#kOk').textContent = okN; $('#kOksub').textContent = `de ${cuantos(todos.length, 'vehículo', 'vehículos')}`;
     const ul = $('#vencer'); ul.replaceChildren();
     if (!todos.length) { const li = el('li'); li.style.padding = '12px'; li.append(el('div', 'empty', 'Aún no hay vehículos. Agrégalos en «Vehículos».')); ul.append(li); return; }
-    if (!p.length) { const li = el('li'); li.style.padding = '12px'; li.append(el('div', 'empty', 'Todo al día: nada vencido, nada por vencer en 30 días y no falta ningún documento.')); ul.append(li); return; }
+    if (!p.length && !mk.length) { const li = el('li'); li.style.padding = '12px'; li.append(el('div', 'empty', 'Todo al día: nada vencido, nada por vencer en 30 días y no falta ningún documento.')); ul.append(li); return; }
     const seccion = (titulo, arr) => {
       if (!arr.length) return;
       ul.append(el('li', 'sec', `${titulo} · ${arr.length}`));
@@ -1380,6 +1429,18 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       }
     };
     seccion('Vencidos', venc); seccion('Vencen en los próximos 30 días', pron); seccion('Faltan por subir', falta);
+    if (mk.length) {
+      ul.append(el('li', 'sec', `Mantención por kilometraje · ${mk.length}`));
+      for (const x of mk) {
+        const li = el('li', 'row'), go = el('button', 'go'), who = el('span', 'who');
+        who.append(el('b', '', 'Mantención'), el('small', '', nombreVeh(x.v)));
+        go.append(el('span', 'plate sm', fmtPat(x.v.patente)), who, el('span', 'pill ' + x.k.c, x.k.t), el('span', 'when num', `a los ${fmtKm(x.v.km.prox)}`));
+        go.onclick = () => abrirVeh(x.v.id);
+        const act = el('button', 'mini pri', 'Anotar km');
+        act.onclick = () => { abrirVeh(x.v.id); const i = $('#vKmAct'); i.scrollIntoView({ block: 'center' }); i.focus(); i.select(); };
+        li.append(go, act); ul.append(li);
+      }
+    }
   }
 
   // ---------- calendario ----------
@@ -1540,8 +1601,47 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         li.append(top); ul.append(li);
       }
     }
+    pintarKm(v);
     $('#veh').hidden = false;
   }
+
+  // ---------- kilometraje y mantención ----------
+  const kmVal = n => n ? n.toLocaleString('es-CL') : '';
+  function pintarKm(v) {
+    const k = v.km || {}, e = estadoKm(v);
+    $('#vKmAct').value = kmVal(k.actual); $('#vKmProx').value = kmVal(k.prox); $('#vKmCada').value = kmVal(k.cada);
+    const est = $('#vKmEst'); est.hidden = !e;
+    if (e) { est.className = 'pill ' + e.c; est.textContent = textoKm(e); }
+    const p = [];
+    if (k.actual) p.push(`${fmtKm(k.actual)}${k.fecha ? ` al ${fFecha(k.fecha)}` : ''}`);
+    if (k.prox) p.push(`mantención a los ${fmtKm(k.prox)}${k.cada ? `, cada ${fmtKm(k.cada)}` : ''}`);
+    $('#vKmTxt').textContent = p.length ? p.join(' · ') : 'Anota los kilómetros y cuándo toca la mantención, y te avisamos cuando falten 1.000 km.';
+    $('#vKmHecha').hidden = !(k.actual && (k.prox || k.cada));
+    $('#vKmErr').textContent = '';
+  }
+  // acepta "45.200", "45200" o "45 200 km"
+  const leerKm = s => { const t = $(s).value.replace(/km/i, '').trim(); if (!t) return 0; if (!/^[\d.\s]+$/.test(t)) return NaN; return Number(t.replace(/\D/g, '')) || 0; };
+  $('#vKmForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = vehiculos.get(activo); if (!v) return;
+    const actual = leerKm('#vKmAct'), prox = leerKm('#vKmProx'), cada = leerKm('#vKmCada');
+    if ([actual, prox, cada].some(Number.isNaN)) { $('#vKmErr').textContent = 'Escribe solo los números de kilómetros.'; return; }
+    const prev = v.km || {};
+    v.km = normKm({ actual, cada, prox: prox || (actual && cada ? actual + cada : 0),
+      fecha: actual && actual !== prev.actual ? ymd(new Date()) : prev.fecha });
+    persistir(); render(); pintarKm(v);
+    aviso(v.km ? 'Kilometraje guardado.' : 'Kilometraje borrado.');
+  });
+  $('#vKmHecha').onclick = () => {
+    const v = vehiculos.get(activo), k = v && v.km; if (!k || !k.actual) return;
+    const antes = { ...k };
+    if (k.cada) k.prox = k.actual + k.cada;
+    else k.prox = 0;
+    v.km = normKm(k);
+    persistir(); render(); pintarKm(v);
+    if (!k.cada) { $('#vKmProx').focus(); aviso('Anota a cuántos km toca la próxima mantención.'); }
+    else aviso(`Próxima mantención a los ${fmtKm(k.prox)}.`, () => { v.km = antes; persistir(); render(); if (activo === v.id && !$('#veh').hidden) pintarKm(v); });
+  };
   $('#vOtro').onclick = () => abrirDoc(activo, { tipo: 'seguro', libre: true });
   $('#vEditar').onclick = () => abrirVehForm(activo);
   $('#vPub').onclick = () => abrirPub(activo);
@@ -1715,7 +1815,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (!sesion || sesion.vencida) { cerrar(); return mostrar('respaldo'); }
     const b = $('#trasCrear'), err = $('#trasErr'); b.disabled = true; err.textContent = '';
     const codigo = nuevoCodigo();
-    const vehiculo = { patente: v.patente, nombre: v.nombre, ficha: v.ficha, noAplica: v.noAplica,
+    const vehiculo = { patente: v.patente, nombre: v.nombre, ficha: v.ficha, km: v.km, noAplica: v.noAplica,
       pub: v.pub ? { token: v.pub.token, ocultos: v.pub.ocultos } : null,
       docs: v.docs.map(({ mod, ...d }) => d) };
     const archivos = v.docs.flatMap(d => d.archivos);
@@ -1781,9 +1881,10 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       if (v) {
         v.docs = [...v.docs, ...docs];
         v.ficha = { ...normFicha(vv.ficha), ...v.ficha };
+        if (!v.km) v.km = normKm(vv.km);
         if (!v.pub && pub) v.pub = pub;
       } else {
-        v = { id: uid(), patente: pat || 'SINPAT', nombre: txt(vv.nombre, 120), nota: '', conductor: '', ficha: normFicha(vv.ficha),
+        v = { id: uid(), patente: pat || 'SINPAT', nombre: txt(vv.nombre, 120), nota: '', conductor: '', ficha: normFicha(vv.ficha), km: normKm(vv.km),
           noAplica: (vv.noAplica || []).filter(t => BASE.includes(t)), mod: 0, pub, envio: null, traspaso: null, docs };
         vehiculos.set(v.id, v);
       }
@@ -1864,7 +1965,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const nombre = $('#vfNom').value.trim(), nota = $('#vfNota').value.trim(), conductor = $('#vfCond').value.trim();
     const conFicha = f => { const o = { ...f, tipo: $('#vfTipo').value, color: $('#vfColor').value.trim().toLowerCase() }; for (const k of ['tipo', 'color']) if (!o[k]) delete o[k]; return o; };
     if (vfId) { const v = vehiculos.get(vfId); Object.assign(v, { patente: pat, nombre, nota, conductor, ficha: conFicha(v.ficha) }); }
-    else { vfId = uid(); vehiculos.set(vfId, { id: vfId, patente: pat, nombre, nota, conductor, ficha: conFicha({}), noAplica: [], mod: 0, pub: null, envio: null, traspaso: null, docs: [] }); }
+    else { vfId = uid(); vehiculos.set(vfId, { id: vfId, patente: pat, nombre, nota, conductor, ficha: conFicha({}), km: null, noAplica: [], mod: 0, pub: null, envio: null, traspaso: null, docs: [] }); }
     persistir();
     $('#vehForm').hidden = true; $('#buscar').value = ''; render(); abrirVeh(vfId);
   });
