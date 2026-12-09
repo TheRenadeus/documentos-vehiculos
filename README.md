@@ -10,7 +10,8 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 - **Fechas sugeridas**: permiso y SOAP al 31 de marzo; revisión técnica y seguro a un año de la emisión. Se pueden cambiar.
 - **Por vencer**: lo vencido, lo que vence en 30 días y lo que falta subir, con botón para renovar o subir de inmediato.
 - **Calendario**: qué vence cada mes, los próximos 12 meses de un vistazo, y qué ya se renovó.
-- **Exportar para Excel** (todo o por mes) y **respaldo** en un archivo `.json` con las fotos y PDF incluidos.
+- **Acceso con cuenta**: al abrir la app se pide correo y contraseña (o crear una cuenta) antes de ver cualquier vehículo. Los datos quedan en internet y se ven igual en todos los equipos.
+- **Exportar para Excel** (todo o por mes).
 - **Enlace público por vehículo (para tarjeta NFC)**: un enlace secreto de solo lectura (`ver.html#<token>`) que muestra los documentos vigentes con sus fotos y PDF, sin cuenta. Se actualiza solo al renovar. Se elige qué documentos mostrar (el padrón va oculto por defecto), y se puede cambiar o desactivar. En Chrome de Android se graba directo en la tarjeta con el botón «Grabar en tarjeta NFC».
 - Las fotos grandes se achican solas (máx. 2200 px) para no gastar espacio. Límite: 15 MB por archivo.
 - **Lectura del PDF**: al subir el PDF original (permiso, SOAP, revisión técnica, padrón) se leen solos el vencimiento, la emisión, el número, quién lo emite y los datos del vehículo (marca, modelo, año, color, motor, chasis). Avisa si la patente del PDF no calza o si el PDF es de otro documento. Se lee en el navegador, con pdf.js; no se manda a ningún lado. Las fotos no se leen (eso necesitaría OCR).
