@@ -366,6 +366,22 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   @page{size:A4 landscape;margin:12mm}
 }
 @media (max-width:1080px){.split{grid-template-columns:1fr}.today{position:static}}
+/* bienvenida (sin vehículos) */
+.split.vacia{grid-template-columns:minmax(0,1fr)}
+.split.vacia .today,.split.vacia .search,.split.vacia .teclado{display:none}
+.bienvenida{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:36px 28px;display:grid;gap:22px;justify-items:center;text-align:center}
+.bienvenida .ico{width:64px;height:64px;border-radius:18px;background:var(--pen-soft);color:var(--pen);display:grid;place-items:center}
+.bienvenida .ico svg{width:34px;height:34px}
+.bienvenida h2{font-size:1.5rem}
+.bienvenida > p{color:var(--muted);max-width:46ch;margin:-12px 0 0}
+.pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:760px;counter-reset:p;text-align:left}
+.pasos li{counter-increment:p;align-content:start;border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;display:grid;gap:2px;font-size:.88rem;color:var(--muted)}
+.pasos li b{color:var(--ink);font-size:.95rem}
+.pasos li::before{content:counter(p);width:24px;height:24px;border-radius:99px;background:var(--sunk);color:var(--ink);font-weight:700;font-size:.8rem;display:grid;place-items:center;margin-bottom:6px}
+/* mostrar contraseña */
+.clave{position:relative;display:block}
+.clave input{padding-right:84px!important}
+.clave button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--pen);font-weight:600;font-size:.85rem;padding:6px 8px;border-radius:var(--r-sm)}
 @media (max-width:560px){#bNuevo .t{display:none}}
 @media (max-width:820px){
   .app{grid-template-columns:1fr}
@@ -388,7 +404,19 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   .grid{grid-template-columns:1fr}
   .seg .t{display:none}
   .strip{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .row{flex-wrap:wrap}
+  .row{flex-wrap:wrap;gap:8px 10px;padding:12px 14px}
+  .row .go{flex:1 1 100%;flex-wrap:wrap;gap:6px 10px}
+  .row .go .who{flex:1 1 calc(100% - 120px)}
+  .row .go .when{margin-left:auto}
+  .row > :nth-child(2){margin-left:auto}
+  .pasos{grid-template-columns:1fr}
+  .bienvenida{padding:28px 18px}
+  #veh.sheet{padding:0;align-items:stretch}
+  #veh .dlg{max-height:none;height:100%;border-radius:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));align-content:start}
+  #veh .dhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;position:sticky;top:-16px;z-index:2;background:var(--surface);margin:-16px -16px 0;padding:14px 16px 12px;border-bottom:1px solid var(--line)}
+  #veh .dhead .plate.lg{font-size:1.05rem;padding:3px 10px;border-width:2px;border-radius:8px}
+  #veh .dhead h2{font-size:1.1rem}
+  .dtop .sp{flex-basis:100%;height:0}
   .two{grid-template-columns:1fr}
   .dlg{padding:18px}
   .vfig{grid-template-columns:1fr}
@@ -418,7 +446,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       <div><h2 id="ptTit">Entrar</h2></div>
       <p class="sub" id="ptSub">Escribe tu correo y contraseña para ver tus vehículos.</p>
       <label class="fld">Correo<input id="cbCorreo" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" required placeholder="nombre@correo.cl"></label>
-      <label class="fld">Contraseña<input id="cbClave" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label class="fld" for="cbClave"><span id="cbClaveTxt">Contraseña</span><span class="clave"><input id="cbClave" type="password" autocomplete="current-password" minlength="6" required><button type="button" id="cbVer" aria-label="Mostrar contraseña">Mostrar</button></span></label>
       <div class="pt-fila" id="ptFilaOlvido"><span></span><button class="link" id="cbOlvido" type="button">Olvidé mi contraseña</button></div>
       <p class="pt-msg" id="cbMsg" role="status"></p>
       <button class="primary" id="cbBtnEntrar" type="submit">Entrar</button>
@@ -486,7 +514,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
 
     <!-- POR VENCER -->
     <section id="v-vencer" hidden style="display:grid;gap:16px">
-      <div class="vhead"><div><h1>Por vencer</h1><p>Lo vencido, lo que vence en los próximos 30 días, lo que falta subir y las mantenciones por kilometraje.</p></div><div class="btns"><button class="ghost" id="bInforme">Imprimir informe</button><button class="ghost" id="bCsvTodo">Exportar todo para Excel</button></div></div>
+      <div class="vhead"><div><h1>Por vencer</h1><p>Lo vencido, lo que vence en los próximos 30 días, lo que falta subir y las mantenciones por kilometraje.</p></div><div class="btns"><button class="ghost" id="bInforme">Imprimir informe</button><button class="ghost" id="bCsvTodo">Exportar todo para Excel</button><button class="ghost" id="bIcs">Avisos en mi calendario</button></div></div>
       <div class="box panel-box bandeja" id="bandeja" hidden style="max-width:none"><h2 id="bandejaTit">Enviados por conductores</h2><ul class="docs" id="bandejaLista"></ul></div>
       <div class="kpis">
         <div class="kpi panel-box"><span>Vencidos</span><b id="kV" class="num" style="color:var(--debt)">0</b><small id="kVsub"></small></div>
@@ -505,7 +533,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
           <h1 id="mTit">—</h1>
           <button class="arrow" id="mNext" aria-label="Mes siguiente">›</button>
         </div>
-        <button class="ghost" id="mCsv">Exportar este mes para Excel</button>
+        <button class="ghost" id="mCsv">Exportar este mes para Excel</button><button class="ghost" id="mIcs">Avisos en mi calendario</button>
       </div>
       <div class="strip panel-box" id="strip" aria-label="Documentos que vencen en los próximos 12 meses"></div>
       <div class="kpis">
@@ -1037,6 +1065,14 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     return vehs.length ? { vehiculos: vehs, claves } : null;
   }
   async function salir() {
+    const pendiente = pendienteSubir();
+    if (pendiente && !confirm('Hay cambios que todavía no se suben a internet. Si cierras la sesión ahora, quedan guardados solo en este equipo hasta que vuelvas a entrar. ¿Cerrar igual?')) return;
+    if (!pendiente) {
+      // todo está en internet: se borra la copia de este equipo para que nadie más la vea aquí
+      const ids = [...archivosRef().keys()];
+      try { localStorage.removeItem(claveLocal()); localStorage.removeItem(KEY_BORRAR + ':' + sesion.user.id); } catch {}
+      for (const id of ids) { try { await idb.del(id); } catch {} }
+    }
     try { await api('/auth/v1/logout', { method: 'POST' }); } catch {}
     guardarSesion(null); anonPendiente = null; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
     cargar(); cerrar(); mostrar('vehiculos'); pintarCuenta(); pintarNube(); revisarAvisos();
@@ -1525,7 +1561,19 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       const b = el('button', 'card add', '+ Agregar vehículo'); b.onclick = () => abrirVehForm(null, ''); lista.append(b);
     }
     if (crudo && modoTabla && !visibles.length) { lista.hidden = false; $('#tabla').hidden = true; }
-    if (!todos.length && !crudo) lista.append(el('div', 'empty', 'Aún no hay vehículos. Escribe una patente arriba para agregar el primero.'));
+    $('#v-vehiculos').classList.toggle('vacia', !todos.length);
+    if (!todos.length && !crudo) lista.append(bienvenida());
+  }
+  function bienvenida() {
+    const w = el('div', 'bienvenida');
+    const ico = el('div', 'ico'); ico.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5z"/><path d="M5 12h14"/><circle cx="8" cy="17" r="2"/><circle cx="16" cy="17" r="2"/></svg>';
+    const b = el('button', 'primary', '+ Agregar mi primer vehículo'); b.onclick = () => abrirVehForm(null, '');
+    const pasos = el('ol', 'pasos');
+    for (const [t, d] of [['Agrega la patente', 'Y si quieres, el conductor.'], ['Sube los documentos', 'Foto o PDF: las fechas se llenan solas.'], ['Te avisamos', 'Lo vencido y lo que vence en 30 días, siempre a la vista.']]) {
+      const li = el('li'); li.append(el('b', '', t), el('span', '', d)); pasos.append(li);
+    }
+    w.append(ico, el('h2', '', 'Agrega tu primer vehículo'), el('p', '', 'Permiso de circulación, SOAP, revisión técnica y padrón, ordenados y con aviso antes de que venzan.'), b, pasos);
+    return w;
   }
   $('#buscar').addEventListener('input', render);
   $('#buscar').addEventListener('keydown', e => {
@@ -2421,6 +2469,29 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     aviso(`Planilla de ${MESES[m]} guardada en Descargas.`);
   }
   $('#bCsvTodo').onclick = exportarTodo;
+  // Avisos en el calendario del teléfono: un evento por documento vigente que vence, con alarmas 30 y 7 días antes y el día anterior.
+  // El UID es fijo por documento, así que volver a importar actualiza en vez de duplicar (en los calendarios que lo respetan).
+  function exportarIcs() {
+    const hoy = ymd(new Date()), esc = t => String(t).replace(/[\\;,]/g, m => '\\' + m).replace(/\n/g, '\\n');
+    const sello = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Documentos de vehiculos//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Vencimientos de vehículos'];
+    let n = 0;
+    for (const v of vehiculos.values()) for (const g of resumen(v).lista) {
+      const d = g.vig; if (!d.vence || d.vence < hoy) continue;
+      const ini = d.vence.replace(/-/g, ''), sig = desdeYmd(d.vence); sig.setDate(sig.getDate() + 1); const fin = ymd(sig).replace(/-/g, '');
+      L.push('BEGIN:VEVENT', `UID:${d.id}@documentos-vehiculos`, `DTSTAMP:${sello}`, `DTSTART;VALUE=DATE:${ini}`, `DTEND;VALUE=DATE:${fin}`,
+        `SUMMARY:${esc(`Vence ${nombreDoc(d)} · ${fmtPat(v.patente)}`)}`,
+        `DESCRIPTION:${esc(`${nombreVeh(v)}${v.conductor ? ` (conductor: ${v.conductor})` : ''}.\nRenuévalo y súbelo en la app${urlApp() ? ': ' + urlApp() : '.'}`)}`, 'TRANSP:TRANSPARENT');
+      for (const t of ['-P30D', '-P7D', '-P1D']) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(`Vence ${nombreDoc(d)} · ${fmtPat(v.patente)}`)}`, `TRIGGER:${t}`, 'END:VALARM');
+      L.push('END:VEVENT'); n++;
+    }
+    L.push('END:VCALENDAR');
+    if (!n) return aviso('No hay documentos con fecha de vencimiento por delante.');
+    descargar(`vencimientos-vehiculos-${fechaArchivo()}.ics`, L.map(l => l.match(/.{1,60}/gu).join('\r\n ')).join('\r\n') + '\r\n', 'text/calendar');
+    aviso(`Listo: ${cuantos(n, 'vencimiento', 'vencimientos')}. Abre el archivo para agregarlos a tu calendario; te avisará 30 y 7 días antes y el día anterior.`);
+  }
+  $('#bIcs').onclick = exportarIcs;
+  $('#mIcs').onclick = exportarIcs;
 
   // ---------- pantalla de cuenta ----------
   let modoRecuperar = false, modoPortal = 'entrar';
@@ -2438,7 +2509,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       : sesion && sesion.vencida ? 'Tu sesión venció. Lo que subiste sigue guardado en este equipo.' : 'Escribe tu correo y contraseña para ver tus vehículos.';
     $('#cbBtnEntrar').textContent = crear ? 'Crear cuenta' : 'Entrar';
     $('#cbClave').autocomplete = crear ? 'new-password' : 'current-password';
-    $('#cbClave').closest('label').firstChild.textContent = crear ? 'Contraseña (mínimo 6 caracteres)' : 'Contraseña';
+    $('#cbClaveTxt').textContent = crear ? 'Contraseña (mínimo 6 caracteres)' : 'Contraseña';
     $('#ptFilaOlvido').hidden = crear;
     $('#ptCambioTxt').textContent = crear ? '¿Ya tienes cuenta?' : '¿No tienes cuenta?';
     $('#cbBtnCrear').textContent = crear ? 'Entrar' : 'Crear una cuenta';
@@ -2470,6 +2541,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     return 'No se pudo' + orig;
   }
   function ocupado(on) { for (const b of ['#cbBtnEntrar', '#cbBtnCrear', '#cbOlvido']) $(b).disabled = on; }
+  $('#cbVer').onclick = () => { const i = $('#cbClave'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; $('#cbVer').textContent = ver ? 'Ocultar' : 'Mostrar'; $('#cbVer').setAttribute('aria-label', ver ? 'Ocultar contraseña' : 'Mostrar contraseña'); i.focus(); };
   $('#cbBtnCrear').onclick = () => { modoPortal = modoPortal === 'crear' ? 'entrar' : 'crear'; $('#cbMsg').textContent = ''; pintarPortal(); $('#cbCorreo').focus(); };
   $('#cbEntrar').addEventListener('submit', async ev => {
     ev.preventDefault();
