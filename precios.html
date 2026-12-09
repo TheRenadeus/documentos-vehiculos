@@ -10,7 +10,9 @@
 <meta property="og:description" content="Acercas el celular y se ven los documentos al día. Desde $12.990 con el primer año incluido.">
 <meta property="og:image" content="https://therenadeus.github.io/documentos-vehiculos/icono-192.png">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="vendor/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Inter";src:url("vendor/fonts/inter.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 /* Página de precios. Mismos colores y letra que la app y la vista pública (ver.html):
    franja oscura arriba con la oferta y la cita de Carabineros sobre la Ley 21.601, después la lista de precios,
    la calculadora de flotas, cómo funciona y preguntas. Los precios salen de la planilla de costos y márgenes. */
@@ -21,8 +23,8 @@
   --pen:#2457C2; --pen-ink:#FFFFFF; --pen-soft:#E2EAFA;
   --ok:#1C774A; --ok-soft:#DDF0E4; --warn:#8C5900; --warn-soft:#FAEFD6;
   --shadow-sm:0 1px 2px rgba(20,33,42,.06);
-  --display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
-  --body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --display:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){:root{
