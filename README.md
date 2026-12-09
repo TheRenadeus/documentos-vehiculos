@@ -31,7 +31,7 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 Usa su **propio proyecto de Supabase** (aparte del de la libreta de fiado), con sus propias cuentas de correo y contraseña.
 
 1. En **SQL Editor**, ejecutar en orden los archivos de [`supabase/migrations/`](supabase/migrations/): el primero crea la tabla `flotas` y el bucket privado `documentos-vehiculos`; el segundo, la tabla `publicaciones`, la función `ver_vehiculo` y el bucket público `documentos-publicos` para los enlaces de solo lectura. El tercero agrega el historial de lecturas, el enlace del conductor (tablas `enlaces_conductor` y `envios`, bucket `documentos-entrantes`) y los traspasos (tabla `traspasos`, bucket `traspasos`). Las reglas hacen que cada cuenta solo vea y cambie lo suyo, y que un enlace solo se pueda abrir sabiendo su token.
-2. En **Authentication → URL Configuration**, poner como *Site URL* `https://therenadeus.github.io/documentos-vehiculos/` (es adonde llevan los correos de confirmar cuenta y de cambiar contraseña).
+2. En **Authentication → URL Configuration**, poner como *Site URL* `https://documentos.voxbodwms.com/` (es adonde llevan los correos de confirmar cuenta y de cambiar contraseña).
 3. Opcional: en **Authentication → Sign In / Providers → Email**, desactivar *Confirm email* si no se quiere confirmar el correo al crear la cuenta.
 4. [`config.js`](config.js) tiene la *Project URL* y la clave pública del proyecto. Nunca poner ahí la clave *secret* / *service_role*.
 

@@ -89,7 +89,7 @@ select created, status_code, content from net._http_response order by created de
      - Remitente: tu correo verificado
 
 Revisa también **Authentication → URL Configuration**:
-- **Site URL:** `https://therenadeus.github.io/documentos-vehiculos/`
+- **Site URL:** `https://documentos.voxbodwms.com/`
 - **Redirect URLs:** agrega esa misma dirección.
 
 **Mostrar el botón del enlace en la app.** El botón "Entrar con un enlace a mi correo" está escondido hasta que este paso funcione.

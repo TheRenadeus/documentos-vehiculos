@@ -7,7 +7,7 @@
 <meta name="description" content="Guarda el permiso de circulación, el SOAP, la revisión técnica, el padrón y el seguro de tus vehículos, con sus PDF o fotos, y mira qué vence y cuándo.">
 <meta property="og:title" content="Documentos de vehículos">
 <meta property="og:description" content="Los papeles de tus vehículos al día: qué vence, cuándo, y el documento a mano.">
-<meta property="og:image" content="https://therenadeus.github.io/documentos-vehiculos/icono-192.png">
+<meta property="og:image" content="https://documentos.voxbodwms.com/icono-192.png">
 <meta name="theme-color" content="#14212B">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
@@ -1205,7 +1205,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   const BUCKET_PUB = 'documentos-publicos';
   const KEY_PUB = 'docs-vehiculos-pub:';
   const pubEstado = {};   // token -> {c:'ok'|'wait'|'warn', t, cuando}
-  const urlVer = token => new URL('ver.html#' + token, urlApp() || 'https://therenadeus.github.io/documentos-vehiculos/').href;
+  const urlVer = token => new URL('ver.html#' + token, urlApp() || 'https://documentos.voxbodwms.com/').href;
   function nuevoToken() {
     const b = crypto.getRandomValues(new Uint8Array(16));
     return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1283,7 +1283,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   const BUCKET_ENT = 'documentos-entrantes';
   let envios = [], enviosVistos = null;
   const condEstado = {};
-  const urlSubir = token => new URL('subir.html#' + token, urlApp() || 'https://therenadeus.github.io/documentos-vehiculos/').href;
+  const urlSubir = token => new URL('subir.html#' + token, urlApp() || 'https://documentos.voxbodwms.com/').href;
   async function syncConductores() {
     const quiero = new Map();
     for (const v of vehiculos.values()) if (v.envio && !v.traspaso) quiero.set(v.envio.token, v);

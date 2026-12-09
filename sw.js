@@ -1,7 +1,7 @@
 // Guarda la app en el equipo para que abra aunque no haya internet.
 // Primero intenta la red (para tener siempre la última versión) y si no hay, usa la copia guardada.
 // Solo borra sus propias copias viejas: comparte el dominio con la Libreta de fiado.
-const CACHE = 'docs-vehiculos-v17';
+const CACHE = 'docs-vehiculos-v18';
 const ARCHIVOS = ['./', './index.html', './ver.html', './subir.html', './comun.js?v=2', './vendor/pdfjs/pdf.min.js', './vendor/pdfjs/pdf.worker.min.js', './config.js?v=5', './manifest.webmanifest', './icono.svg', './icono-192.png', './icono-512.png', './vendor/fonts/inter.woff2'];
 
 self.addEventListener('install', e => {
