@@ -92,6 +92,10 @@ Revisa también **Authentication → URL Configuration**:
 - **Site URL:** `https://therenadeus.github.io/documentos-vehiculos/`
 - **Redirect URLs:** agrega esa misma dirección.
 
+**Mostrar el botón del enlace en la app.** El botón "Entrar con un enlace a mi correo" está escondido hasta que este paso funcione.
+1. Prueba primero que el correo llega: en la app, toca "Olvidé mi contraseña" con tu correo.
+2. Si te llega, abre `config.js` en GitHub y cambia `enlaceCorreo: false` por `enlaceCorreo: true`.
+
 **Plantilla del enlace de acceso en español.**
 1. Abre **Authentication → Emails → Templates → Magic Link**.
 2. En **Subject**, escribe: `Tu enlace para entrar`
