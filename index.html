@@ -73,19 +73,51 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.022em;margi
 .vhead p{margin:2px 0 0;color:var(--muted)}
 .banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:var(--r);background:var(--warn-soft);color:var(--warn);font-size:.92rem;margin:0}
 .banner button{border:1px solid currentColor;background:none;border-radius:var(--r);padding:4px 10px;font-weight:600;color:inherit}
-.adm-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
-.adm-fila b{display:block;overflow-wrap:anywhere}
-.adm-fila small{display:block;color:var(--muted);font-size:.85rem}
-.adm-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-.adm-ctl .fld select,.adm-ctl .fld input{padding:8px 10px;font-size:.95rem}
-.adm-resumen{font-weight:600;margin:0}
-.adm-mas{grid-column:1/-1}
-.adm-mas summary{cursor:pointer;color:var(--pen);font-weight:600;font-size:.9rem;width:max-content}
-.adm-mas dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 18px;margin:10px 0 0}
-.adm-mas dt{color:var(--muted);font-size:.8rem}
-.adm-mas dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-.adm-mas dd.mal{color:var(--debt)}
-@media (max-width:640px){.adm-fila{grid-template-columns:1fr}}
+/* ---------- administración ---------- */
+.adm-barra{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.adm-orden select{padding:12px;border-radius:var(--r-lg)}
+.kpi.alerta small{color:var(--warn);font-weight:600}
+.atabla td.c-dato .sub{white-space:nowrap}
+.atabla td{vertical-align:top}
+.atabla td b{font-weight:600}
+.atabla .sub{display:block;color:var(--muted);font-size:.8rem;margin-top:2px;white-space:normal}
+.atabla .sub .venc{color:var(--debt);font-weight:600} .atabla .sub .pron{color:var(--warn);font-weight:600}
+.atabla td.c-cta{white-space:normal;min-width:220px;max-width:340px;overflow-wrap:anywhere}
+.atabla tr:focus-visible{outline:2px solid var(--pen);outline-offset:-2px}
+.etq{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.02em;padding:1px 7px;border-radius:99px;background:var(--sunk);color:var(--muted);margin:3px 4px 0 0;vertical-align:middle}
+.etq.venc{background:var(--debt-soft);color:var(--debt)} .etq.pen{background:var(--pen-soft);color:var(--pen)}
+.cta{display:grid;gap:16px}
+.cta section{display:grid;gap:10px}
+.cta h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cta .plan{background:var(--sunk);border-radius:var(--r-lg);padding:14px;display:grid;gap:12px}
+.cta .plan-estado{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cta .plan-estado .pill{font-size:.95rem}
+.cta .rapidos{display:flex;gap:6px;flex-wrap:wrap}
+.cta .rapidos button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 11px;font-size:.84rem;font-weight:600}
+.cta .rapidos button:hover{border-color:var(--pen);color:var(--pen)}
+.cta .plan .fld input,.cta .plan .fld select{background:var(--surface)}
+.cta dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px 18px;margin:0}
+.cta dt{color:var(--muted);font-size:.8rem}
+.cta dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.cta dd.venc{color:var(--debt)} .cta dd.pron{color:var(--warn)}
+.cta .placas{display:flex;gap:6px;flex-wrap:wrap}
+.cta .hist{list-style:none;margin:0;padding:0;display:grid}
+.cta .hist li{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.cta .hist li:first-child{border-top:0}
+.cta .hist time{color:var(--muted);font-size:.84rem}
+.cta .hist small{display:block;color:var(--muted)}
+@media (max-width:820px){
+  .adm-barra{grid-template-columns:1fr}
+  .atabla thead{display:none}
+  .atabla tbody tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px 14px}
+  .atabla td{padding:0;white-space:normal;font-size:.86rem}
+  .atabla td.c-cta{flex:1 1 60%;min-width:0;max-width:none}
+  .atabla td.c-plan{margin-left:auto;text-align:right}
+  .atabla td.c-dato{color:var(--muted)}
+  .atabla td.c-dato::before{content:attr(data-et) ": ";color:var(--faint)}
+  .atabla td.c-dato .sub{display:none}
+  .cta .hist li{grid-template-columns:1fr;gap:2px}
+}
 .panel-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
 .note{color:var(--muted);font-size:.86rem;margin:0}
 @media (hover:none),(pointer:coarse){.teclado{display:none}}
@@ -410,7 +442,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   .sync{background:none;padding:2px 0;max-width:100%;color:var(--side-muted)}
   .sync span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .brand small{display:none}
-  .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;grid-template-columns:repeat(4,1fr);gap:0;background:var(--side);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -8px 24px rgba(0,0,0,.18)}
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:15;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;background:var(--side);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -8px 24px rgba(0,0,0,.18)}
   .nav button{position:relative;justify-content:center;padding:6px 2px;font-size:.72rem;flex-direction:column;gap:3px;text-align:center;border-radius:12px}
   .nav button[aria-current="page"]{background:var(--side-2);color:var(--side-ink)}
   .nav svg{width:22px;height:22px}
@@ -495,6 +527,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       <button data-v="vencer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M9 2h6"/></svg>Por vencer<span class="count num" id="nVencer" hidden>0</span></button>
       <button data-v="calendario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendario</button>
       <button data-v="cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Cuenta</button>
+      <button data-v="admin" id="navAdmin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="largo">Administración</span><span class="corto">Admin</span></button>
     </nav>
     <div class="foot"><button class="sync" id="nubeEstado" type="button"></button></div>
   </aside>
@@ -570,6 +603,37 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       </div>
     </section>
 
+    <!-- ADMINISTRACIÓN (solo la ve el administrador) -->
+    <section id="v-admin" hidden style="display:grid;gap:16px">
+      <div class="vhead">
+        <div><h1>Administración</h1><p id="admSub">Cuentas, planes y uso de la app.</p></div>
+        <div class="btns"><button class="ghost" id="admRecargar" type="button">Actualizar</button><button class="ghost" id="admCsv" type="button">Exportar para Excel</button></div>
+      </div>
+      <div class="kpis" id="admKpis"></div>
+      <div class="adm-barra">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          <input id="admBuscar" type="search" placeholder="Buscar por correo, patente o nota…" autocomplete="off" aria-label="Buscar cuenta">
+        </div>
+        <label class="fld adm-orden">Ordenar por<select id="admOrden">
+          <option value="recientes">Más recientes</option>
+          <option value="acceso">Último acceso</option>
+          <option value="vence">Pago que vence antes</option>
+          <option value="vehiculos">Más vehículos</option>
+          <option value="espacio">Más espacio</option>
+          <option value="correo">Correo (A–Z)</option>
+        </select></label>
+      </div>
+      <div class="filtros" id="admFiltros" role="group" aria-label="Filtrar cuentas"></div>
+      <div class="tablebox panel-box">
+        <table class="atabla">
+          <thead><tr><th scope="col">Cuenta</th><th scope="col">Plan</th><th scope="col">Vehículos</th><th scope="col">Documentos</th><th scope="col">Espacio</th><th scope="col">Último acceso</th></tr></thead>
+          <tbody id="admBody"></tbody>
+        </table>
+      </div>
+      <p class="note" id="admMsg" role="status"></p>
+    </section>
+
     <!-- CUENTA -->
     <section id="v-cuenta" hidden style="display:grid;gap:16px">
       <div class="vhead"><div><h1>Cuenta</h1><p>Tu sesión y la sincronización entre equipos.</p></div></div>
@@ -592,13 +656,6 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         <label class="check"><input type="checkbox" id="avCorreo"> <span>Enviarme avisos a <b id="avEmail"></b></span></label>
         <p class="note" id="avEstado" role="status"></p>
         <div class="btns"><button class="ghost" id="avProbar" type="button">Enviarme un correo de prueba</button></div>
-      </div>
-      <div class="box panel-box" id="adminBox" hidden>
-        <h2>Administrar cuentas</h2>
-        <p>Solo lo ve el administrador. Una cuenta gratis tiene 1 vehículo; una pagada, los que quiera. Si pones fecha, vuelve a gratis cuando pase.</p>
-        <p class="adm-resumen" id="admResumen"></p>
-        <div id="admLista"></div>
-        <p class="note" id="admMsg" role="status"></p>
       </div>
       <form class="box panel-box" id="recibir">
         <h2>Recibir un vehículo de otro dueño</h2>
@@ -652,6 +709,15 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     <p class="err" id="vfErr" role="alert"></p>
     <div class="btns"><button class="ghost danger" id="vfBorrar" type="button" hidden>Borrar vehículo</button><button class="ghost" id="vfTras" type="button" hidden>Traspasar a otro dueño…</button><button class="primary" id="vfGuardar" type="submit">Guardar</button></div>
   </form>
+</div>
+
+<!-- ficha de una cuenta (administración) -->
+<div class="sheet" id="cta" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="ctaTit">
+    <div class="dhead"><h2 id="ctaTit">—<small id="ctaSub"></small></h2><button class="xbtn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="cta" id="ctaCuerpo"></div>
+  </div>
 </div>
 
 <!-- tope de la versión gratis -->
@@ -1139,7 +1205,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       for (const id of ids) { try { await idb.del(id); } catch {} }
     }
     try { await api('/auth/v1/logout', { method: 'POST' }); } catch {}
-    guardarSesion(null); anonPendiente = null; limite = null; adminVisto = 0; $('#adminBox').hidden = true; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
+    guardarSesion(null); anonPendiente = null; limite = null; soyAdmin = false; adm.filas = null; adm.visto = 0; $('#navAdmin').hidden = true; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
     cargar(); cerrar(); mostrar('vehiculos'); pintarCuenta(); pintarNube(); revisarAvisos();
   }
 
@@ -1217,6 +1283,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     try {
       await asegurarToken();
       await cargarPlan();
+      await revisarAdmin();
       const yo = sesion.user.id;
       for (let intento = 0; intento < 5; intento++) {
         const filas = await api(`/rest/v1/${TABLA}?select=datos,version&user_id=eq.${yo}`);
@@ -1491,7 +1558,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
 
   // ---------- navegación ----------
-  const VISTAS = ['vehiculos', 'vencer', 'calendario', 'cuenta'];
+  const VISTAS = ['vehiculos', 'vencer', 'calendario', 'cuenta', 'admin'];
   function mostrar(v) {
     vista = v;
     for (const n of VISTAS) $('#v-' + n).hidden = v !== n;
@@ -1531,7 +1598,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (vista === 'vehiculos') { renderLista(todos); renderProximos(); }
     if (vista === 'vencer') renderVencer(todos, p);
     if (vista === 'calendario') renderCalendario();
-    if (vista === 'cuenta') { cargarAvisos(); cargarAdmin(); }
+    if (vista === 'cuenta') cargarAvisos();
+    if (vista === 'admin') cargarAdmin();
   }
 
   // ---------- vehículos: lista ----------
@@ -2484,7 +2552,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   function cerrarVisor() { $('#ver').hidden = true; limpiarVisor(); verA = null; }
 
   // ---------- cuadros: cerrar ----------
-  const CUADROS = ['#ver', '#doc', '#vehForm', '#tope', '#tras', '#cond', '#pub', '#veh'];   // el de arriba primero
+  const CUADROS = ['#ver', '#doc', '#vehForm', '#tope', '#cta', '#tras', '#cond', '#pub', '#veh'];   // el de arriba primero
   function hayCuadroAbierto() { return CUADROS.some(id => !$(id).hidden); }
   function cerrar() { cerrarVisor(); ed = null; for (const id of CUADROS) $(id).hidden = true; if (vista === 'vehiculos' && PUNTERO_FINO) $('#buscar').focus(); }
   function cerrarArriba() {
@@ -2492,6 +2560,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (!$('#doc').hidden) return cerrarDoc();
     if (!$('#vehForm').hidden) { $('#vehForm').hidden = true; return; }
     if (!$('#tope').hidden) { $('#tope').hidden = true; return; }
+    if (!$('#cta').hidden) { $('#cta').hidden = true; return; }
     if (!$('#tras').hidden) { $('#tras').hidden = true; trasVid = null; return; }
     if (!$('#cond').hidden) { $('#cond').hidden = true; condVid = null; return; }
     if (!$('#pub').hidden) { $('#pub').hidden = true; pubVid = null; return; }
@@ -2676,85 +2745,258 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   }
   $('#nubeEstado').onclick = () => mostrar('cuenta');
 
-  // ---------- administrador: ve todas las cuentas y les cambia el plan (funciones admin_* en Supabase) ----------
-  let adminVisto = 0;
+  // ---------- administración (solo la cuenta que está en la tabla "admins" de Supabase) ----------
+  // Las funciones es_admin, admin_cuentas, admin_fijar_plan y admin_historial revisan en el servidor que seas administrador.
+  let soyAdmin = false;
+  const adm = { filas: null, visto: 0, filtro: 'todas', abierta: null };
+  const GB = 1073741824;   // el plan gratis de Supabase trae 1 GB para archivos
+  const fMb = b => b >= GB ? `${(b / GB).toLocaleString('es-CL', { maximumFractionDigits: 2 })} GB` : b >= 1048576 ? `${(b / 1048576).toLocaleString('es-CL', { maximumFractionDigits: 1 })} MB` : `${Math.round(b / 1024)} KB`;
+  const fDiaHora = s => s ? new Date(s).toLocaleString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'nunca';
+  const diasDesde = s => s ? Math.floor((Date.now() - new Date(s).getTime()) / 864e5) : null;
+  function hace(s) {
+    const d = diasDesde(s);
+    if (d == null) return 'nunca';
+    if (d <= 0) return 'hoy'; if (d === 1) return 'ayer';
+    if (d < 30) return `hace ${d} días`;
+    if (d < 365) { const m = Math.floor(d / 30); return `hace ${cuantos(m, 'mes', 'meses')}`; }
+    return fFecha(ymd(new Date(s)));
+  }
+  // estado del plan de una cuenta: {c: clase de color, t: texto corto, largo: texto para la ficha}
+  function estadoPlan(f) {
+    if (f.admin) return { c: '', k: 'admin', t: 'Administrador', largo: 'Administrador: sin límite de vehículos' };
+    if (f.pagada) {
+      if (!f.pagado_hasta) return { c: 'ok', k: 'pagada', t: 'Pagada', largo: 'Pagada, sin vencimiento' };
+      const d = diasHasta(f.pagado_hasta);
+      return d <= 30 ? { c: 'pron', k: 'porvencer', t: d === 0 ? 'Vence hoy' : `Vence en ${cuantos(d, 'día', 'días')}`, largo: `Pagada hasta el ${fFecha(f.pagado_hasta)} (${d === 0 ? 'vence hoy' : `faltan ${cuantos(d, 'día', 'días')}`})` }
+        : { c: 'ok', k: 'pagada', t: `Pagada · ${fFecha(f.pagado_hasta)}`, largo: `Pagada hasta el ${fFecha(f.pagado_hasta)}` };
+    }
+    if (f.pagado_hasta) return { c: 'venc', k: 'vencido', t: 'Pago vencido', largo: `Gratis: el pago venció el ${fFecha(f.pagado_hasta)}` };
+    return { c: '', k: 'gratis', t: 'Gratis', largo: 'Gratis: 1 vehículo' };
+  }
+  const ADM_FILTROS = [
+    ['todas', 'Todas', null, () => true],
+    ['pagadas', 'Pagadas', 'ok', f => f.pagada],
+    ['gratis', 'Gratis', null, f => !f.pagada && !f.admin],
+    ['porvencer', 'Pago vence en 30 días', 'pron', f => estadoPlan(f).k === 'porvencer'],
+    ['vencido', 'Pago vencido', 'venc', f => estadoPlan(f).k === 'vencido'],
+    ['tope', 'Gratis con su vehículo', 'pron', f => !f.pagada && !f.admin && f.vehiculos >= 1],
+    ['docsvenc', 'Con documentos vencidos', 'venc', f => f.vencidos > 0],
+    ['sinconfirmar', 'Correo sin confirmar', 'venc', f => !f.confirmado],
+    ['inactivas', 'Sin entrar hace 60 días', null, f => (diasDesde(f.ultimo_acceso) ?? 9999) >= 60],
+  ];
+
+  async function revisarAdmin() {
+    if (soyAdmin) return;
+    try { soyAdmin = await api('/rest/v1/rpc/es_admin', { method: 'POST', body: {} }) === true; } catch { soyAdmin = false; }
+    $('#navAdmin').hidden = !soyAdmin;
+    if (!soyAdmin && vista === 'admin') mostrar('cuenta');
+  }
   async function cargarAdmin(forzar) {
-    const box = $('#adminBox');
-    if (!NUBE || !sesion || sesion.vencida) { box.hidden = true; return; }
-    if (!forzar && Date.now() - adminVisto < 30e3) return;
-    adminVisto = Date.now();
+    if (!NUBE || !sesion || sesion.vencida || !soyAdmin) return;
+    if (adm.filas) pintarAdminVista();
+    if (!forzar && adm.filas && Date.now() - adm.visto < 30e3) return;
+    $('#admMsg').textContent = adm.filas ? '' : 'Cargando cuentas…';
     try {
       await asegurarToken();
-      const es = await api('/rest/v1/rpc/es_admin', { method: 'POST', body: {} });
-      box.hidden = es !== true; if (es !== true) return;
-      pintarAdmin(await api('/rest/v1/rpc/admin_cuentas', { method: 'POST', body: {} }) || []);
-    } catch (e) {
-      if (faltaTabla(e)) box.hidden = true;
-      else $('#admMsg').textContent = 'No se pudieron cargar las cuentas: ' + (e instanceof TypeError ? 'sin conexión' : e.message);
+      adm.filas = await api('/rest/v1/rpc/admin_cuentas', { method: 'POST', body: {} }) || [];
+      adm.visto = Date.now(); $('#admMsg').textContent = '';
+      pintarAdminVista();
+      if (adm.abierta) { const f = adm.filas.find(x => x.user_id === adm.abierta); if (f && !$('#cta').hidden) pintarFichaDatos(f); }
+    } catch (e) { $('#admMsg').textContent = 'No se pudieron cargar las cuentas: ' + (e instanceof TypeError ? 'sin conexión' : e.message); }
+  }
+  $('#admRecargar').onclick = () => cargarAdmin(true);
+  $('#admBuscar').addEventListener('input', () => pintarAdminVista());
+  $('#admOrden').onchange = () => pintarAdminVista();
+
+  function pintarAdminVista() {
+    const filas = adm.filas || [];
+    // indicadores
+    const n = filas.length, pagadas = filas.filter(f => f.pagada).length;
+    const nuevas = filas.filter(f => diasDesde(f.creada) < 30).length;
+    const activas = filas.filter(f => (diasDesde(f.ultimo_acceso) ?? 9999) < 30).length;
+    const veh = filas.reduce((t, f) => t + (f.vehiculos || 0), 0), docsV = filas.reduce((t, f) => t + (f.vencidos || 0), 0);
+    const porVencer = filas.filter(f => estadoPlan(f).k === 'porvencer').length;
+    const esp = filas.reduce((t, f) => t + Number(f.espacio || 0), 0), pct = esp / GB * 100;
+    const kpi = (t, v, sub, cls) => { const d = el('div', 'kpi panel-box' + (cls ? ' ' + cls : '')); d.append(el('span', '', t), el('b', 'num', v), el('small', '', sub)); return d; };
+    $('#admKpis').replaceChildren(
+      kpi('Cuentas', String(n), nuevas ? `${cuantos(nuevas, 'nueva', 'nuevas')} en 30 días` : 'ninguna nueva en 30 días'),
+      kpi('Pagadas', String(pagadas), porVencer ? `${porVencer} vence${porVencer === 1 ? '' : 'n'} en 30 días` : `${n - pagadas} gratis`, porVencer ? 'alerta' : ''),
+      kpi('Activas en 30 días', String(activas), n ? `${Math.round(activas / n * 100)} % de las cuentas` : '—'),
+      kpi('Vehículos', String(veh), docsV ? `${cuantos(docsV, 'documento vencido', 'documentos vencidos')}` : 'ningún documento vencido'),
+      kpi('Espacio en archivos', fMb(esp), `${pct < 1 ? pct.toLocaleString('es-CL', { maximumFractionDigits: 1 }) : Math.round(pct)} % de 1 GB (plan gratis de Supabase)`, pct >= 80 ? 'alerta' : ''));
+    $('#admSub').textContent = adm.visto ? `Cuentas, planes y uso de la app · actualizado ${new Date(adm.visto).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })}` : 'Cuentas, planes y uso de la app.';
+    // filtros
+    const cuenta = k => filas.filter(ADM_FILTROS.find(x => x[0] === k)[3]).length;
+    if (adm.filtro !== 'todas' && !cuenta(adm.filtro)) adm.filtro = 'todas';
+    $('#admFiltros').replaceChildren(...ADM_FILTROS.filter(([k]) => k === 'todas' || cuenta(k)).map(([k, t, c]) => {
+      const b = el('button', c || ''); b.type = 'button'; b.setAttribute('aria-pressed', String(adm.filtro === k));
+      if (c) b.append(el('i'));
+      b.append(el('span', '', t), el('b', '', cuenta(k)));
+      b.onclick = () => { adm.filtro = k; pintarAdminVista(); };
+      return b;
+    }));
+    // búsqueda, filtro y orden
+    const q = $('#admBuscar').value.trim().toLowerCase(), qPat = normPat(q);
+    const pasa = ADM_FILTROS.find(x => x[0] === adm.filtro)[3];
+    const lista = filas.filter(f => pasa(f) && (!q || (f.email || '').toLowerCase().includes(q) || (f.nota || '').toLowerCase().includes(q)
+      || (qPat.length >= 2 && (f.patentes || []).some(p => p.includes(qPat))) || f.user_id.startsWith(q)));
+    const t = s => s ? new Date(s).getTime() : 0;
+    const orden = {
+      recientes: (a, b) => t(b.creada) - t(a.creada),
+      acceso: (a, b) => t(b.ultimo_acceso) - t(a.ultimo_acceso),
+      vence: (a, b) => (a.pagada && a.pagado_hasta ? desdeYmd(a.pagado_hasta) : Infinity) - (b.pagada && b.pagado_hasta ? desdeYmd(b.pagado_hasta) : Infinity),
+      vehiculos: (a, b) => b.vehiculos - a.vehiculos,
+      espacio: (a, b) => Number(b.espacio) - Number(a.espacio),
+      correo: (a, b) => (a.email || '').localeCompare(b.email || ''),
+    }[$('#admOrden').value];
+    lista.sort(orden);
+    // tabla
+    const body = $('#admBody'); body.textContent = '';
+    if (!lista.length) {
+      const tr = el('tr'), td = el('td', 'note', adm.filas ? 'Ninguna cuenta coincide con la búsqueda.' : ''); td.colSpan = 6; tr.append(td); tr.style.cursor = 'default'; body.append(tr);
+    }
+    for (const f of lista) {
+      const ep = estadoPlan(f), tr = el('tr');
+      tr.tabIndex = 0; tr.setAttribute('aria-label', `Abrir la ficha de ${f.email}`);
+      const c1 = el('td', 'c-cta'); c1.append(el('b', '', f.email || '(sin correo)'));
+      const etqs = el('span');
+      if (f.admin) etqs.append(el('span', 'etq pen', 'admin'));
+      if (f.proveedor === 'google') etqs.append(el('span', 'etq', 'Google'));
+      if (!f.confirmado) etqs.append(el('span', 'etq venc', 'sin confirmar'));
+      if (diasDesde(f.creada) < 30) etqs.append(el('span', 'etq', 'nueva'));
+      if (etqs.childNodes.length) c1.append(etqs);
+      if (f.nota) c1.append(el('span', 'sub', f.nota));
+      const c2 = el('td', 'c-plan'); c2.append(el('span', 'pill ' + ep.c, ep.t));
+      const pats = f.patentes || [];
+      const c3 = el('td', 'c-dato num'); c3.dataset.et = 'Vehículos'; c3.append(String(f.vehiculos));
+      if (pats.length) c3.append(el('span', 'sub', pats.slice(0, 3).map(fmtPat).join(', ') + (pats.length > 3 ? ` +${pats.length - 3}` : '')));
+      const c4 = el('td', 'c-dato num'); c4.dataset.et = 'Documentos'; c4.append(String(f.documentos));
+      if (f.vencidos || f.por_vencer) {
+        const sb = el('span', 'sub');
+        if (f.vencidos) sb.append(el('span', 'venc', `${f.vencidos} vencido${f.vencidos === 1 ? '' : 's'}`));
+        if (f.vencidos && f.por_vencer) sb.append(' · ');
+        if (f.por_vencer) sb.append(el('span', 'pron', `${f.por_vencer} por vencer`));
+        c4.append(sb);
+      }
+      const c5 = el('td', 'c-dato num'); c5.dataset.et = 'Espacio'; c5.append(fMb(Number(f.espacio || 0)));
+      if (f.archivos) c5.append(el('span', 'sub', cuantos(f.archivos, 'archivo', 'archivos')));
+      const c6 = el('td', 'c-dato'); c6.dataset.et = 'Último acceso'; c6.append(hace(f.ultimo_acceso));
+      if (f.ultimo_cambio) c6.append(el('span', 'sub', `cambió datos ${hace(f.ultimo_cambio)}`));
+      tr.append(c1, c2, c3, c4, c5, c6);
+      tr.onclick = () => abrirCuenta(f.user_id);
+      tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirCuenta(f.user_id); } };
+      body.append(tr);
     }
   }
-  const fMb = b => b >= 1048576 ? `${(b / 1048576).toLocaleString('es-CL', { maximumFractionDigits: 1 })} MB` : `${Math.round(b / 1024)} KB`;
-  const fDiaHora = s => s ? new Date(s).toLocaleString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'nunca';
-  function pintarAdmin(filas) {
-    const lista = $('#admLista'); lista.textContent = '';
-    const pagadas = filas.filter(f => f.pagada).length, veh = filas.reduce((t, f) => t + (f.vehiculos || 0), 0), esp = filas.reduce((t, f) => t + Number(f.espacio || 0), 0);
-    $('#admResumen').textContent = `${cuantos(filas.length, 'cuenta', 'cuentas')} · ${cuantos(pagadas, 'pagada', 'pagadas')} · ${cuantos(veh, 'vehículo', 'vehículos')} · ${fMb(esp)} en archivos`;
-    for (const f of filas) {
-      const fila = el('div', 'adm-fila'), info = el('div');
-      const plan = f.admin ? 'administrador, sin límite'
-        : f.pagada ? (f.pagado_hasta ? `pagada hasta el ${fFecha(f.pagado_hasta)}` : 'pagada, sin vencimiento')
-        : f.pagado_hasta ? `gratis (el pago venció el ${fFecha(f.pagado_hasta)})` : 'gratis';
-      info.append(el('b', '', f.email || '(sin correo)'),
-        el('small', '', `${cuantos(f.vehiculos, 'vehículo', 'vehículos')} · ${plan} · último acceso ${f.ultimo_acceso ? new Date(f.ultimo_acceso).toLocaleDateString('es-CL') : 'nunca'}`));
-      fila.append(info);
-      let nota = null;
-      if (!f.admin) {
-        const ctl = el('div', 'adm-ctl');
-        const lPlan = el('label', 'fld', 'Plan'), sel = el('select');
-        for (const [v, t] of [['gratis', 'Gratis (1 vehículo)'], ['pagada', 'Pagada (sin límite)']]) { const o = el('option', '', t); o.value = v; sel.append(o); }
-        sel.value = f.pagada ? 'pagada' : 'gratis'; lPlan.append(sel);
-        const lHasta = el('label', 'fld', 'Pagada hasta (opcional)'), fecha = el('input'); fecha.type = 'date'; fecha.value = f.pagada && f.pagado_hasta || ''; lHasta.append(fecha);
-        const lNota = el('label', 'fld', 'Nota (opcional)'); nota = el('input'); nota.type = 'text'; nota.maxLength = 200; nota.placeholder = 'Ej.: pagó por transferencia'; nota.value = f.nota || ''; lNota.append(nota);
-        const verPagada = () => { lHasta.hidden = lNota.hidden = sel.value !== 'pagada'; }; sel.onchange = verPagada; verPagada();
-        const b = el('button', 'ghost', 'Guardar'); b.type = 'button';
-        b.onclick = async () => {
-          const pagada = sel.value === 'pagada';
-          b.disabled = true; $('#admMsg').textContent = 'Guardando…';
-          try {
-            await asegurarToken();
-            await api('/rest/v1/rpc/admin_fijar_plan', { method: 'POST', body: { u: f.user_id, pagada, hasta: pagada && fecha.value || null, texto: pagada ? nota.value.trim() || null : null } });
-            $('#admMsg').textContent = `Listo: ${f.email} quedó ${pagada ? 'pagada' : 'gratis'}.`;
-            await cargarAdmin(true);
-          } catch (e) { $('#admMsg').textContent = 'No se pudo guardar: ' + (e instanceof TypeError ? 'sin conexión' : e.message); }
-          finally { b.disabled = false; }
-        };
-        ctl.append(lPlan, lHasta, lNota, b); fila.append(ctl);
-      }
-      // más información
-      if ('proveedor' in f) {
-        const mas = el('details', 'adm-mas'); mas.append(el('summary', '', 'Más información'));
-        const dl = el('dl');
-        const dato = (t, v, mal) => { const d = el('div'); d.append(el('dt', '', t), el('dd', mal ? 'mal' : '', v)); dl.append(d); };
-        dato('Entra con', f.proveedor === 'google' ? 'Google' : 'correo y contraseña');
-        dato('Correo confirmado', f.confirmado ? 'sí' : 'no', !f.confirmado);
-        dato('Cuenta creada', fDiaHora(f.creada));
-        dato('Último acceso', fDiaHora(f.ultimo_acceso));
-        dato('Último cambio en sus datos', fDiaHora(f.ultimo_cambio));
-        dato('Patentes', f.patentes && f.patentes.length ? f.patentes.map(fmtPat).join(', ') : 'ninguna');
-        dato('Documentos', String(f.documentos || 0));
-        dato('Vencidos', String(f.vencidos || 0), f.vencidos > 0);
-        dato('Vencen en 30 días', String(f.por_vencer || 0));
-        dato('Archivos', `${f.archivos || 0} (${fMb(Number(f.espacio || 0))})`);
-        dato('Enlaces NFC', String(f.enlaces || 0));
-        dato('Lecturas de la tarjeta (30 días)', `${f.lecturas_30 || 0}${f.ultima_lectura ? ` · última: ${fDiaHora(f.ultima_lectura)}` : ''}`);
-        dato('Avisos por correo', f.avisos_correo ? 'activados' : 'desactivados');
-        if (f.nota) dato('Nota', f.nota);
-        dato('ID de la cuenta', f.user_id);
-        mas.append(dl); fila.append(mas);
-      }
-      lista.append(fila);
-    }
+
+  // ficha de una cuenta: plan (con atajos), uso, datos de la cuenta e historial de cambios de plan
+  function abrirCuenta(id) {
+    const f = (adm.filas || []).find(x => x.user_id === id); if (!f) return;
+    adm.abierta = id; pintarFichaDatos(f, true); $('#cta').hidden = false; $('#cta .xbtn').focus();
+    cargarHistorial(f);
   }
+  function pintarFichaDatos(f, nueva) {
+    const ep = estadoPlan(f);
+    $('#ctaTit').firstChild.textContent = f.email || '(sin correo)';
+    $('#ctaSub').textContent = `Cuenta creada ${hace(f.creada)} · último acceso ${hace(f.ultimo_acceso)}`;
+    const cuerpo = $('#ctaCuerpo'); if (nueva) cuerpo.textContent = '';
+    const viejo = cuerpo.querySelector('.datos'); const datos = el('div', 'datos cta');
+    // plan
+    const plan = el('section', 'plan'); plan.setAttribute('aria-label', 'Plan');
+    const est = el('div', 'plan-estado'); est.append(el('span', 'pill ' + ep.c, ep.largo));
+    plan.append(est);
+    if (!f.admin) {
+      const seg = el('div', 'seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Plan de la cuenta');
+      let pagada = !!f.pagada;
+      const bG = el('button', '', 'Gratis (1 vehículo)'), bP = el('button', '', 'Pagada (sin límite)'); bG.type = bP.type = 'button';
+      seg.append(bG, bP); est.append(seg);
+      const zona = el('div'); zona.style.cssText = 'display:grid;gap:10px';
+      const rap = el('div', 'rapidos'); rap.setAttribute('aria-label', 'Atajos para la fecha');
+      const lHasta = el('label', 'fld', 'Pagada hasta (vacío = sin vencimiento)'), fecha = el('input'); fecha.type = 'date'; fecha.value = f.pagada && f.pagado_hasta || ''; lHasta.append(fecha);
+      const sumar = (meses) => { const base = fecha.value && desdeYmd(fecha.value) > new Date() ? desdeYmd(fecha.value) : new Date(); const d = new Date(base); d.setMonth(d.getMonth() + meses); fecha.value = ymd(d); };
+      for (const [t, fn] of [['+1 mes', () => sumar(1)], ['+1 año', () => sumar(12)], ['Sin vencimiento', () => { fecha.value = ''; }]]) { const b = el('button', '', t); b.type = 'button'; b.onclick = fn; rap.append(b); }
+      const lNota = el('label', 'fld', 'Nota (opcional)'), nota = el('input'); nota.type = 'text'; nota.maxLength = 200; nota.placeholder = 'Ej.: pagó por transferencia el 10-12'; nota.value = f.nota || ''; lNota.append(nota);
+      const aviso = el('p', 'note');
+      const btns = el('div', 'btns'), guardar = el('button', 'primary', 'Guardar plan'); guardar.type = 'button'; btns.append(guardar);
+      const msg = el('p', 'note'); msg.setAttribute('role', 'status');
+      zona.append(rap, el('div', 'two'), aviso, btns, msg); zona.children[1].append(lHasta, lNota);
+      const pintar = () => {
+        bG.setAttribute('aria-pressed', String(!pagada)); bP.setAttribute('aria-pressed', String(pagada));
+        rap.hidden = !pagada; zona.children[1].hidden = !pagada;
+        aviso.textContent = !pagada && f.vehiculos > 1 ? `Tiene ${f.vehiculos} vehículos: los conserva, pero no podrá agregar otro.` : '';
+      };
+      bG.onclick = () => { pagada = false; pintar(); }; bP.onclick = () => { pagada = true; pintar(); };
+      guardar.onclick = async () => {
+        guardar.disabled = true; msg.textContent = 'Guardando…';
+        try {
+          await asegurarToken();
+          await api('/rest/v1/rpc/admin_fijar_plan', { method: 'POST', body: { u: f.user_id, pagada, hasta: pagada && fecha.value || null, texto: pagada ? nota.value.trim() || null : null } });
+          aviso_(`${f.email} quedó ${pagada ? 'pagada' : 'gratis'}.`);
+          await cargarAdmin(true); cargarHistorial(f);
+          msg.textContent = 'Guardado.';
+        } catch (e) { msg.textContent = 'No se pudo guardar: ' + (e instanceof TypeError ? 'sin conexión' : e.message); }
+        finally { guardar.disabled = false; }
+      };
+      pintar(); plan.append(zona);
+    }
+    datos.append(plan);
+    // uso
+    const uso = el('section'); uso.append(el('h3', '', 'Uso'));
+    const dl = el('dl'); const dato = (cont, t, v, cls) => { const d = el('div'); d.append(el('dt', '', t), el('dd', cls || '', v)); cont.append(d); };
+    dato(dl, 'Vehículos', String(f.vehiculos));
+    dato(dl, 'Documentos', String(f.documentos));
+    dato(dl, 'Vencidos', String(f.vencidos), f.vencidos ? 'venc' : '');
+    dato(dl, 'Vencen en 30 días', String(f.por_vencer), f.por_vencer ? 'pron' : '');
+    dato(dl, 'Archivos', `${f.archivos} (${fMb(Number(f.espacio || 0))})`);
+    dato(dl, 'Enlaces NFC', String(f.enlaces));
+    dato(dl, 'Lecturas de la tarjeta', `${f.lecturas_30} en 30 días`);
+    dato(dl, 'Última lectura', f.ultima_lectura ? fDiaHora(f.ultima_lectura) : 'nunca');
+    uso.append(dl);
+    if ((f.patentes || []).length) { const pl = el('div', 'placas'); for (const p of f.patentes) pl.append(el('span', 'plate sm', fmtPat(p))); uso.append(pl); }
+    datos.append(uso);
+    // cuenta
+    const sc = el('section'); sc.append(el('h3', '', 'Cuenta'));
+    const dl2 = el('dl');
+    dato(dl2, 'Entra con', f.proveedor === 'google' ? 'Google' : 'correo y contraseña');
+    dato(dl2, 'Correo confirmado', f.confirmado ? 'sí' : 'no', f.confirmado ? '' : 'venc');
+    dato(dl2, 'Creada', fDiaHora(f.creada));
+    dato(dl2, 'Último acceso', fDiaHora(f.ultimo_acceso));
+    dato(dl2, 'Último cambio en sus datos', fDiaHora(f.ultimo_cambio));
+    dato(dl2, 'Avisos por correo', f.avisos_correo ? 'activados' : 'desactivados');
+    sc.append(dl2);
+    const acc = el('div', 'btns'); acc.style.justifyContent = 'flex-start';
+    const mail = el('a', 'ghost', 'Escribirle un correo'); mail.href = 'mailto:' + encodeURIComponent(f.email || ''); mail.style.textDecoration = 'none'; mail.style.flex = '0 0 auto';
+    const cid = el('button', 'ghost', 'Copiar ID de la cuenta'); cid.type = 'button'; cid.style.flex = '0 0 auto';
+    cid.onclick = async () => { try { await navigator.clipboard.writeText(f.user_id); cid.textContent = 'ID copiado'; } catch { cid.textContent = f.user_id; } };
+    acc.append(mail, cid); sc.append(acc);
+    datos.append(sc);
+    if (viejo) viejo.replaceWith(datos); else cuerpo.prepend(datos);
+    if (!cuerpo.querySelector('.histbox')) { const h = el('section', 'histbox'); h.append(el('h3', '', 'Historial del plan'), el('ul', 'hist')); cuerpo.append(h); }
+  }
+  const aviso_ = t => aviso(t);
+  async function cargarHistorial(f) {
+    const ul = $('#ctaCuerpo .hist'); if (!ul) return;
+    ul.replaceChildren(el('li', 'note', 'Cargando…'));
+    try {
+      await asegurarToken();
+      const h = await api('/rest/v1/rpc/admin_historial', { method: 'POST', body: { u: f.user_id } }) || [];
+      if (adm.abierta !== f.user_id) return;
+      ul.replaceChildren(...(h.length ? h.map(x => {
+        const li = el('li'), tm = el('time', '', fDiaHora(x.cuando)); tm.dateTime = x.cuando;
+        const d = el('div'); d.append(el('b', '', x.pagada ? (x.hasta ? `Pagada hasta el ${fFecha(x.hasta)}` : 'Pagada, sin vencimiento') : 'Pasó a gratis'));
+        const extra = [x.nota, x.por ? `por ${x.por}` : ''].filter(Boolean).join(' · ');
+        if (extra) d.append(el('small', '', extra));
+        li.append(tm, d); return li;
+      }) : [el('li', 'note', 'Sin cambios de plan todavía.')]));
+    } catch (e) { ul.replaceChildren(el('li', 'note', faltaTabla(e) ? 'El historial se activa con la migración nueva en Supabase.' : 'No se pudo cargar el historial.')); }
+  }
+  $('#admCsv').onclick = () => {
+    const CAB = ['Correo', 'Plan', 'Pagada hasta', 'Nota', 'Vehículos', 'Patentes', 'Documentos', 'Vencidos', 'Vencen en 30 días', 'Archivos', 'Espacio (MB)', 'Enlaces NFC', 'Lecturas 30 días', 'Entra con', 'Correo confirmado', 'Creada', 'Último acceso', 'Avisos por correo', 'ID'];
+    const fl = (adm.filas || []).map(f => [f.email, estadoPlan(f).t, f.pagado_hasta ? fCsv(f.pagado_hasta) : '', f.nota || '', f.vehiculos, (f.patentes || []).join(' '), f.documentos, f.vencidos, f.por_vencer,
+      f.archivos, (Number(f.espacio || 0) / 1048576).toLocaleString('es-CL', { maximumFractionDigits: 2 }), f.enlaces, f.lecturas_30, f.proveedor === 'google' ? 'Google' : 'correo',
+      f.confirmado ? 'sí' : 'no', f.creada ? new Date(f.creada).toLocaleDateString('es-CL') : '', f.ultimo_acceso ? new Date(f.ultimo_acceso).toLocaleDateString('es-CL') : '', f.avisos_correo ? 'sí' : 'no', f.user_id]);
+    descargar(`cuentas-${fechaArchivo()}.csv`, csv([CAB, ...fl]), 'text/csv');
+  };
 
   // ---------- avisos por correo (los manda el servidor cada mañana; aquí solo se elige y se prueba) ----------
   let avisosCargando = false, avisosVisto = 0;
