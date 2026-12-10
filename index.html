@@ -73,6 +73,12 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.022em;margi
 .vhead p{margin:2px 0 0;color:var(--muted)}
 .banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:var(--r);background:var(--warn-soft);color:var(--warn);font-size:.92rem;margin:0}
 .banner button{border:1px solid currentColor;background:none;border-radius:var(--r);padding:4px 10px;font-weight:600;color:inherit}
+.adm-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}
+.adm-fila b{display:block;overflow-wrap:anywhere}
+.adm-fila small{display:block;color:var(--muted);font-size:.85rem}
+.adm-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.adm-ctl .fld select,.adm-ctl .fld input{padding:8px 10px;font-size:.95rem}
+@media (max-width:640px){.adm-fila{grid-template-columns:1fr}}
 .panel-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
 .note{color:var(--muted);font-size:.86rem;margin:0}
 @media (hover:none),(pointer:coarse){.teclado{display:none}}
@@ -579,6 +585,12 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
         <label class="check"><input type="checkbox" id="avCorreo"> <span>Enviarme avisos a <b id="avEmail"></b></span></label>
         <p class="note" id="avEstado" role="status"></p>
         <div class="btns"><button class="ghost" id="avProbar" type="button">Enviarme un correo de prueba</button></div>
+      </div>
+      <div class="box panel-box" id="adminBox" hidden>
+        <h2>Administrar cuentas</h2>
+        <p>Solo lo ve el administrador. Una cuenta gratis tiene 1 vehículo; una pagada, los que quiera. Si pones fecha, vuelve a gratis cuando pase.</p>
+        <div id="admLista"></div>
+        <p class="note" id="admMsg" role="status"></p>
       </div>
       <form class="box panel-box" id="recibir">
         <h2>Recibir un vehículo de otro dueño</h2>
@@ -1119,7 +1131,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       for (const id of ids) { try { await idb.del(id); } catch {} }
     }
     try { await api('/auth/v1/logout', { method: 'POST' }); } catch {}
-    guardarSesion(null); anonPendiente = null; limite = null; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
+    guardarSesion(null); anonPendiente = null; limite = null; adminVisto = 0; $('#adminBox').hidden = true; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
     cargar(); cerrar(); mostrar('vehiculos'); pintarCuenta(); pintarNube(); revisarAvisos();
   }
 
@@ -1511,7 +1523,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     if (vista === 'vehiculos') { renderLista(todos); renderProximos(); }
     if (vista === 'vencer') renderVencer(todos, p);
     if (vista === 'calendario') renderCalendario();
-    if (vista === 'cuenta') cargarAvisos();
+    if (vista === 'cuenta') { cargarAvisos(); cargarAdmin(); }
   }
 
   // ---------- vehículos: lista ----------
@@ -2655,6 +2667,58 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     aviso('Listo: los vehículos de este equipo quedaron en tu cuenta.');
   }
   $('#nubeEstado').onclick = () => mostrar('cuenta');
+
+  // ---------- administrador: ve todas las cuentas y les cambia el plan (funciones admin_* en Supabase) ----------
+  let adminVisto = 0;
+  async function cargarAdmin(forzar) {
+    const box = $('#adminBox');
+    if (!NUBE || !sesion || sesion.vencida) { box.hidden = true; return; }
+    if (!forzar && Date.now() - adminVisto < 30e3) return;
+    adminVisto = Date.now();
+    try {
+      await asegurarToken();
+      const es = await api('/rest/v1/rpc/es_admin', { method: 'POST', body: {} });
+      box.hidden = es !== true; if (es !== true) return;
+      pintarAdmin(await api('/rest/v1/rpc/admin_cuentas', { method: 'POST', body: {} }) || []);
+    } catch (e) {
+      if (faltaTabla(e)) box.hidden = true;
+      else $('#admMsg').textContent = 'No se pudieron cargar las cuentas: ' + (e instanceof TypeError ? 'sin conexión' : e.message);
+    }
+  }
+  function pintarAdmin(filas) {
+    const lista = $('#admLista'); lista.textContent = '';
+    for (const f of filas) {
+      const fila = el('div', 'adm-fila'), info = el('div');
+      const plan = f.admin ? 'administrador, sin límite'
+        : f.pagada ? (f.pagado_hasta ? `pagada hasta el ${fFecha(f.pagado_hasta)}` : 'pagada, sin vencimiento')
+        : f.pagado_hasta ? `gratis (el pago venció el ${fFecha(f.pagado_hasta)})` : 'gratis';
+      info.append(el('b', '', f.email || '(sin correo)'),
+        el('small', '', `${cuantos(f.vehiculos, 'vehículo', 'vehículos')} · ${plan} · último acceso ${f.ultimo_acceso ? new Date(f.ultimo_acceso).toLocaleDateString('es-CL') : 'nunca'}`));
+      fila.append(info);
+      if (!f.admin) {
+        const ctl = el('div', 'adm-ctl');
+        const lPlan = el('label', 'fld', 'Plan'), sel = el('select');
+        for (const [v, t] of [['gratis', 'Gratis (1 vehículo)'], ['pagada', 'Pagada (sin límite)']]) { const o = el('option', '', t); o.value = v; sel.append(o); }
+        sel.value = f.pagada ? 'pagada' : 'gratis'; lPlan.append(sel);
+        const lHasta = el('label', 'fld', 'Pagada hasta (opcional)'), fecha = el('input'); fecha.type = 'date'; fecha.value = f.pagada && f.pagado_hasta || ''; lHasta.append(fecha);
+        const verHasta = () => { lHasta.hidden = sel.value !== 'pagada'; }; sel.onchange = verHasta; verHasta();
+        const b = el('button', 'ghost', 'Guardar'); b.type = 'button';
+        b.onclick = async () => {
+          const pagada = sel.value === 'pagada';
+          b.disabled = true; $('#admMsg').textContent = 'Guardando…';
+          try {
+            await asegurarToken();
+            await api('/rest/v1/rpc/admin_fijar_plan', { method: 'POST', body: { u: f.user_id, pagada, hasta: pagada && fecha.value || null, texto: f.nota || null } });
+            $('#admMsg').textContent = `Listo: ${f.email} quedó ${pagada ? 'pagada' : 'gratis'}.`;
+            await cargarAdmin(true);
+          } catch (e) { $('#admMsg').textContent = 'No se pudo guardar: ' + (e instanceof TypeError ? 'sin conexión' : e.message); }
+          finally { b.disabled = false; }
+        };
+        ctl.append(lPlan, lHasta, b); fila.append(ctl);
+      }
+      lista.append(fila);
+    }
+  }
 
   // ---------- avisos por correo (los manda el servidor cada mañana; aquí solo se elige y se prueba) ----------
   let avisosCargando = false, avisosVisto = 0;
