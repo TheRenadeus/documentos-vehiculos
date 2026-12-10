@@ -28,7 +28,7 @@ begin
            coalesce((select count(*)::integer from public._av_documentos(f.datos, current_date) d where d.dias between 0 and 30), 0),
            (select count(*)::integer from storage.objects o
              where o.bucket_id = 'documentos-vehiculos' and (storage.foldername(o.name))[1] = u.id::text),
-           (select coalesce(sum((o.metadata ->> 'size')::bigint), 0) from storage.objects o
+           (select coalesce(sum((o.metadata ->> 'size')::bigint), 0)::bigint from storage.objects o
              where o.bucket_id = 'documentos-vehiculos' and (storage.foldername(o.name))[1] = u.id::text),
            (select count(*)::integer from public.publicaciones p2 where p2.user_id = u.id),
            (select count(*)::integer from public.lecturas l join public.publicaciones p3 on p3.token = l.token
