@@ -634,6 +634,16 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   </form>
 </div>
 
+<!-- tope de la versión gratis -->
+<div class="sheet" id="tope" hidden>
+  <div class="scrim" data-close></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="topeTit">
+    <div class="dhead"><h2 id="topeTit">La versión gratis es para 1 vehículo</h2><button class="xbtn" type="button" data-close aria-label="Cerrar">×</button></div>
+    <p id="topeTxt">Tu cuenta ya tiene su vehículo. Para agregar más, pasa a un plan pagado: personas pagan por tarjeta y flotas por vehículo al mes.</p>
+    <div class="btns"><button class="ghost" type="button" data-close>Cerrar</button><a class="primary" id="topePrecios" href="precios.html" style="text-align:center;text-decoration:none">Ver precios</a></div>
+  </div>
+</div>
+
 <!-- cuadro documento -->
 <div class="sheet" id="doc" hidden>
   <div class="scrim" data-close></div>
@@ -894,6 +904,26 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   const KEY_SES = 'docs-vehiculos-sesion';
   const KEY_BORRAR = 'docs-vehiculos-por-borrar';
   let sesion = null;
+  // Versión gratis: 1 vehículo por cuenta; las cuentas pagadas (tabla "planes") no tienen límite.
+  // limite: null = sin límite. Mientras no se sepa (o si falta la tabla en Supabase) no se limita; el servidor revisa igual al guardar.
+  const KEY_PLAN = 'docs-vehiculos-plan:';
+  let limite = null;
+  const alTope = () => NUBE && limite != null && vehiculos.size >= limite;
+  function mostrarTope(txt) {
+    $('#topeTxt').textContent = txt || 'Tu cuenta ya tiene su vehículo. Para agregar más, pasa a un plan pagado: personas pagan por tarjeta y flotas por vehículo al mes.';
+    $('#tope').hidden = false; $('#topePrecios').focus();
+  }
+  async function cargarPlan() {
+    const yo = sesion.user.id;
+    try { const g = localStorage.getItem(KEY_PLAN + yo); if (g !== null) limite = g === '' ? null : Number(g); } catch {}
+    try {
+      const filas = await api(`/rest/v1/planes?select=pagado_hasta&user_id=eq.${yo}`);
+      const hoy = new Date().toISOString().slice(0, 10);
+      const pagada = Array.isArray(filas) && filas.some(f => !f.pagado_hasta || f.pagado_hasta >= hoy);
+      limite = pagada ? null : 1;
+      try { localStorage.setItem(KEY_PLAN + yo, limite == null ? '' : String(limite)); } catch {}
+    } catch (e) { if (faltaTabla(e)) limite = null; }
+  }
   let borrados = {};          // 'v:<id>' | 'd:<id>' -> momento en que se borró
   let firmas = new Map();
   let nube = { version: 0, firma: '', sincronizado: null };
@@ -1089,7 +1119,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       for (const id of ids) { try { await idb.del(id); } catch {} }
     }
     try { await api('/auth/v1/logout', { method: 'POST' }); } catch {}
-    guardarSesion(null); anonPendiente = null; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
+    guardarSesion(null); anonPendiente = null; limite = null; modoPortal = 'entrar'; $('#cbClave').value = ''; $('#cbMsg').textContent = '';
     cargar(); cerrar(); mostrar('vehiculos'); pintarCuenta(); pintarNube(); revisarAvisos();
   }
 
@@ -1166,6 +1196,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     sincronizando = true; otraVez = false; pintarNube();
     try {
       await asegurarToken();
+      await cargarPlan();
       const yo = sesion.user.id;
       for (let intento = 0; intento < 5; intento++) {
         const filas = await api(`/rest/v1/${TABLA}?select=datos,version&user_id=eq.${yo}`);
@@ -1193,7 +1224,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       await syncPublicaciones();
       await syncConductores();
     } catch (e) {
-      errorNube = e instanceof TypeError ? 'sin conexión' : (e.message || 'error');
+      errorNube = e instanceof TypeError ? 'sin conexión' : /limite_gratis/.test(e.message || '') ? 'la versión gratis es para 1 vehículo: borra uno o pasa a un plan pagado' : (e.message || 'error');
     } finally {
       sincronizando = false; pintarNube(); pintarCuenta(); revisarAvisos();
       if (otraVez) programarSync(400);
@@ -2127,6 +2158,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       msg.textContent = `Listo: ${fmtPat(v.patente)} quedó en tu cuenta con ${cuantos(docs.length, 'documento', 'documentos')}.${pub ? ' Su tarjeta NFC sigue funcionando.' : ''}`;
       programarSync(300);
     } catch (e) {
+      if (/limite_gratis/.test(e.message || '')) { msg.textContent = ''; mostrarTope('Tu cuenta ya tiene su vehículo. Para recibir otro, pasa a un plan pagado; el código sigue sirviendo mientras no venza.'); return; }
       msg.textContent = faltaTabla(e) ? 'Falta ejecutar en Supabase el SQL nuevo (lecturas, conductores y traspasos).'
         : /es tuyo/.test(e.message || '') ? 'Ese código lo generaste tú: tiene que escribirlo el comprador en su cuenta.'
         : `No se pudo recibir: ${e instanceof TypeError ? 'sin conexión' : e.message}. Puedes intentar de nuevo con el mismo código.`;
@@ -2170,6 +2202,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   { const o = el('option', '', 'Según los documentos'); o.value = ''; $('#vfTipo').append(o);
     for (const [id, n] of DV.TIPOS) { const x = el('option', '', n); x.value = id; $('#vfTipo').append(x); } }
   function abrirVehForm(id, pref) {
+    if (!id && alTope()) return mostrarTope();
     vfId = id; confirmarBorrarVeh = false;
     const v = id && vehiculos.get(id);
     $('#vfTit').textContent = v ? 'Editar vehículo' : 'Vehículo nuevo';
@@ -2196,6 +2229,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
     const nombre = $('#vfNom').value.trim(), nota = $('#vfNota').value.trim(), conductor = $('#vfCond').value.trim();
     const conFicha = f => { const o = { ...f, tipo: $('#vfTipo').value, color: $('#vfColor').value.trim().toLowerCase() }; for (const k of ['tipo', 'color']) if (!o[k]) delete o[k]; return o; };
     if (vfId) { const v = vehiculos.get(vfId); Object.assign(v, { patente: pat, nombre, nota, conductor, ficha: conFicha(v.ficha) }); }
+    else if (alTope()) { $('#vehForm').hidden = true; return mostrarTope(); }
     else { vfId = uid(); vehiculos.set(vfId, { id: vfId, patente: pat, nombre, nota, conductor, ficha: conFicha({}), km: null, noAplica: [], mod: 0, pub: null, envio: null, traspaso: null, docs: [] }); }
     persistir();
     $('#vehForm').hidden = true; $('#buscar').value = ''; render(); abrirVeh(vfId);
@@ -2430,13 +2464,14 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   function cerrarVisor() { $('#ver').hidden = true; limpiarVisor(); verA = null; }
 
   // ---------- cuadros: cerrar ----------
-  const CUADROS = ['#ver', '#doc', '#vehForm', '#tras', '#cond', '#pub', '#veh'];   // el de arriba primero
+  const CUADROS = ['#ver', '#doc', '#vehForm', '#tope', '#tras', '#cond', '#pub', '#veh'];   // el de arriba primero
   function hayCuadroAbierto() { return CUADROS.some(id => !$(id).hidden); }
   function cerrar() { cerrarVisor(); ed = null; for (const id of CUADROS) $(id).hidden = true; if (vista === 'vehiculos' && PUNTERO_FINO) $('#buscar').focus(); }
   function cerrarArriba() {
     if (!$('#ver').hidden) return cerrarVisor();
     if (!$('#doc').hidden) return cerrarDoc();
     if (!$('#vehForm').hidden) { $('#vehForm').hidden = true; return; }
+    if (!$('#tope').hidden) { $('#tope').hidden = true; return; }
     if (!$('#tras').hidden) { $('#tras').hidden = true; trasVid = null; return; }
     if (!$('#cond').hidden) { $('#cond').hidden = true; condVid = null; return; }
     if (!$('#pub').hidden) { $('#pub').hidden = true; pubVid = null; return; }
@@ -2608,6 +2643,8 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
   async function pasarAnon() {
     if (!anonPendiente) return;
     const f = fusionar(datosActuales(), { vehiculos: anonPendiente.vehiculos, borrados: {} });
+    if (NUBE && limite != null && f.vehiculos.length > Math.max(limite, vehiculos.size))
+      return mostrarTope(`La versión gratis es para 1 vehículo y aquí quedarían ${f.vehiculos.length}. Para pasarlos todos a tu cuenta, pasa a un plan pagado.`);
     aplicarDatos(f, false); persistir(); render();
     // los archivos se vuelven a subir a esta cuenta
     for (const v of anonPendiente.vehiculos) for (const d of v.docs || []) for (const a of d.archivos || []) {

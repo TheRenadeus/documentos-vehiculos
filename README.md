@@ -10,6 +10,7 @@ Hecha con la misma base que la [Libreta de fiado](https://github.com/TheRenadeus
 - **Fechas sugeridas**: permiso y SOAP al 31 de marzo; revisión técnica y seguro a un año de la emisión. Se pueden cambiar.
 - **Por vencer**: lo vencido, lo que vence en 30 días y lo que falta subir, con botón para renovar o subir de inmediato.
 - **Calendario**: qué vence cada mes, los próximos 12 meses de un vistazo, y qué ya se renovó.
+- **Versión gratis: 1 vehículo por cuenta.** Las cuentas pagadas no tienen límite: se marcan en Supabase → Table Editor → `planes` (una fila con el `user_id` de la cuenta; `pagado_hasta` vacío = sin vencimiento). Si una cuenta gratis ya tenía más vehículos, los conserva pero no puede sumar otros. El servidor lo revisa al guardar y al recibir un traspaso (migración `20261210120000_plan_gratis.sql`).
 - **Acceso con cuenta**: al abrir la app se pide correo y contraseña (o crear una cuenta) antes de ver cualquier vehículo. Los datos quedan en internet y se ven igual en todos los equipos.
 - **Exportar para Excel** (todo o por mes).
 - **Avisos por correo**: cada mañana el servidor manda un correo con lo que vence en 30 días, 7 días, mañana o ya venció (cada aviso una sola vez). Se activa siguiendo [`supabase/CORREOS.md`](supabase/CORREOS.md).
