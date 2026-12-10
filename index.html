@@ -78,6 +78,13 @@ h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.022em;margi
 .adm-fila small{display:block;color:var(--muted);font-size:.85rem}
 .adm-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .adm-ctl .fld select,.adm-ctl .fld input{padding:8px 10px;font-size:.95rem}
+.adm-resumen{font-weight:600;margin:0}
+.adm-mas{grid-column:1/-1}
+.adm-mas summary{cursor:pointer;color:var(--pen);font-weight:600;font-size:.9rem;width:max-content}
+.adm-mas dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px 18px;margin:10px 0 0}
+.adm-mas dt{color:var(--muted);font-size:.8rem}
+.adm-mas dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.adm-mas dd.mal{color:var(--debt)}
 @media (max-width:640px){.adm-fila{grid-template-columns:1fr}}
 .panel-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
 .note{color:var(--muted);font-size:.86rem;margin:0}
@@ -589,6 +596,7 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       <div class="box panel-box" id="adminBox" hidden>
         <h2>Administrar cuentas</h2>
         <p>Solo lo ve el administrador. Una cuenta gratis tiene 1 vehículo; una pagada, los que quiera. Si pones fecha, vuelve a gratis cuando pase.</p>
+        <p class="adm-resumen" id="admResumen"></p>
         <div id="admLista"></div>
         <p class="note" id="admMsg" role="status"></p>
       </div>
@@ -2685,8 +2693,12 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       else $('#admMsg').textContent = 'No se pudieron cargar las cuentas: ' + (e instanceof TypeError ? 'sin conexión' : e.message);
     }
   }
+  const fMb = b => b >= 1048576 ? `${(b / 1048576).toLocaleString('es-CL', { maximumFractionDigits: 1 })} MB` : `${Math.round(b / 1024)} KB`;
+  const fDiaHora = s => s ? new Date(s).toLocaleString('es-CL', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'nunca';
   function pintarAdmin(filas) {
     const lista = $('#admLista'); lista.textContent = '';
+    const pagadas = filas.filter(f => f.pagada).length, veh = filas.reduce((t, f) => t + (f.vehiculos || 0), 0), esp = filas.reduce((t, f) => t + Number(f.espacio || 0), 0);
+    $('#admResumen').textContent = `${cuantos(filas.length, 'cuenta', 'cuentas')} · ${cuantos(pagadas, 'pagada', 'pagadas')} · ${cuantos(veh, 'vehículo', 'vehículos')} · ${fMb(esp)} en archivos`;
     for (const f of filas) {
       const fila = el('div', 'adm-fila'), info = el('div');
       const plan = f.admin ? 'administrador, sin límite'
@@ -2695,26 +2707,50 @@ fieldset{border:0;padding:12px;display:grid;gap:8px;margin:0}
       info.append(el('b', '', f.email || '(sin correo)'),
         el('small', '', `${cuantos(f.vehiculos, 'vehículo', 'vehículos')} · ${plan} · último acceso ${f.ultimo_acceso ? new Date(f.ultimo_acceso).toLocaleDateString('es-CL') : 'nunca'}`));
       fila.append(info);
+      let nota = null;
       if (!f.admin) {
         const ctl = el('div', 'adm-ctl');
         const lPlan = el('label', 'fld', 'Plan'), sel = el('select');
         for (const [v, t] of [['gratis', 'Gratis (1 vehículo)'], ['pagada', 'Pagada (sin límite)']]) { const o = el('option', '', t); o.value = v; sel.append(o); }
         sel.value = f.pagada ? 'pagada' : 'gratis'; lPlan.append(sel);
         const lHasta = el('label', 'fld', 'Pagada hasta (opcional)'), fecha = el('input'); fecha.type = 'date'; fecha.value = f.pagada && f.pagado_hasta || ''; lHasta.append(fecha);
-        const verHasta = () => { lHasta.hidden = sel.value !== 'pagada'; }; sel.onchange = verHasta; verHasta();
+        const lNota = el('label', 'fld', 'Nota (opcional)'); nota = el('input'); nota.type = 'text'; nota.maxLength = 200; nota.placeholder = 'Ej.: pagó por transferencia'; nota.value = f.nota || ''; lNota.append(nota);
+        const verPagada = () => { lHasta.hidden = lNota.hidden = sel.value !== 'pagada'; }; sel.onchange = verPagada; verPagada();
         const b = el('button', 'ghost', 'Guardar'); b.type = 'button';
         b.onclick = async () => {
           const pagada = sel.value === 'pagada';
           b.disabled = true; $('#admMsg').textContent = 'Guardando…';
           try {
             await asegurarToken();
-            await api('/rest/v1/rpc/admin_fijar_plan', { method: 'POST', body: { u: f.user_id, pagada, hasta: pagada && fecha.value || null, texto: f.nota || null } });
+            await api('/rest/v1/rpc/admin_fijar_plan', { method: 'POST', body: { u: f.user_id, pagada, hasta: pagada && fecha.value || null, texto: pagada ? nota.value.trim() || null : null } });
             $('#admMsg').textContent = `Listo: ${f.email} quedó ${pagada ? 'pagada' : 'gratis'}.`;
             await cargarAdmin(true);
           } catch (e) { $('#admMsg').textContent = 'No se pudo guardar: ' + (e instanceof TypeError ? 'sin conexión' : e.message); }
           finally { b.disabled = false; }
         };
-        ctl.append(lPlan, lHasta, b); fila.append(ctl);
+        ctl.append(lPlan, lHasta, lNota, b); fila.append(ctl);
+      }
+      // más información
+      if ('proveedor' in f) {
+        const mas = el('details', 'adm-mas'); mas.append(el('summary', '', 'Más información'));
+        const dl = el('dl');
+        const dato = (t, v, mal) => { const d = el('div'); d.append(el('dt', '', t), el('dd', mal ? 'mal' : '', v)); dl.append(d); };
+        dato('Entra con', f.proveedor === 'google' ? 'Google' : 'correo y contraseña');
+        dato('Correo confirmado', f.confirmado ? 'sí' : 'no', !f.confirmado);
+        dato('Cuenta creada', fDiaHora(f.creada));
+        dato('Último acceso', fDiaHora(f.ultimo_acceso));
+        dato('Último cambio en sus datos', fDiaHora(f.ultimo_cambio));
+        dato('Patentes', f.patentes && f.patentes.length ? f.patentes.map(fmtPat).join(', ') : 'ninguna');
+        dato('Documentos', String(f.documentos || 0));
+        dato('Vencidos', String(f.vencidos || 0), f.vencidos > 0);
+        dato('Vencen en 30 días', String(f.por_vencer || 0));
+        dato('Archivos', `${f.archivos || 0} (${fMb(Number(f.espacio || 0))})`);
+        dato('Enlaces NFC', String(f.enlaces || 0));
+        dato('Lecturas de la tarjeta (30 días)', `${f.lecturas_30 || 0}${f.ultima_lectura ? ` · última: ${fDiaHora(f.ultima_lectura)}` : ''}`);
+        dato('Avisos por correo', f.avisos_correo ? 'activados' : 'desactivados');
+        if (f.nota) dato('Nota', f.nota);
+        dato('ID de la cuenta', f.user_id);
+        mas.append(dl); fila.append(mas);
       }
       lista.append(fila);
     }
